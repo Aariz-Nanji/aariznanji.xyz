@@ -24,6 +24,63 @@ var MOTION = {
   function reduced() { return !!(reduceMq && reduceMq.matches); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
 
+  /* ---- Theme: light or dark.
+     The inline script in <head> has already set data-theme before first paint
+     (saved choice, otherwise the system setting). Here: the toggle, the saved
+     choice, following the system while nothing is saved, and pinning the
+     screenshots to the theme on the page rather than the system's. ---- */
+  var THEME_KEY = 'theme';
+  var THEME_COLOR = { light: '#FDFDFC', dark: '#161514' };
+  var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var themeBtn = document.getElementById('theme-btn');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var themeListeners = [];
+  var switchTimer = 0;
+  function savedTheme() {
+    var t = null;
+    try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+    return t === 'dark' || t === 'light' ? t : null;
+  }
+  function currentTheme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function syncTheme() {
+    var t = currentTheme();
+    if (themeMeta) themeMeta.setAttribute('content', THEME_COLOR[t]);
+    if (themeBtn) themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    each(document.querySelectorAll('source[data-theme-src]'), function (src) {
+      src.media = src.getAttribute('data-theme-src') === t ? 'all' : 'not all';
+    });
+    themeListeners.forEach(function (fn) { fn(t); });
+  }
+  function setTheme(t, animate) {
+    if (t === currentTheme()) { syncTheme(); return; }
+    var apply = function () { root.setAttribute('data-theme', t); syncTheme(); };
+    if (!animate || reduced()) { apply(); return; }
+    if (document.startViewTransition) { document.startViewTransition(apply); return; }
+    root.classList.add('theme-switching');
+    void root.offsetWidth;
+    apply();
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(function () { root.classList.remove('theme-switching'); }, 360);
+  }
+  syncTheme();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var t = currentTheme() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      setTheme(t, true);
+    });
+  }
+  if (darkMq) {
+    var onSystemTheme = function (e) { if (!savedTheme()) setTheme(e.matches ? 'dark' : 'light', true); };
+    if (darkMq.addEventListener) darkMq.addEventListener('change', onSystemTheme);
+    else if (darkMq.addListener) darkMq.addListener(onSystemTheme);
+  }
+  // Another tab changed the choice.
+  window.addEventListener('storage', function (e) {
+    if (e.key !== THEME_KEY) return;
+    setTheme(savedTheme() || (darkMq && darkMq.matches ? 'dark' : 'light'), false);
+  });
+
   /* ---- Book a call: hidden until a link exists ---- */
   var book = document.getElementById('book-call');
   if (book && BOOKING_URL) {
@@ -294,10 +351,19 @@ var MOTION = {
     peekImg.height = 1694;
     peek.appendChild(peekImg);
     var shots = {
-      library: 'assets/murmur-library.png',
-      notes: 'assets/murmur-notes.png',
-      recording: 'assets/murmur-recording.png'
+      light: {
+        library: 'assets/murmur-library.png',
+        notes: 'assets/murmur-notes.png',
+        recording: 'assets/murmur-recording.png'
+      },
+      dark: {
+        library: 'assets/murmur-library-dark.png',
+        notes: 'assets/murmur-notes-dark.png',
+        recording: 'assets/murmur-recording.png'
+      }
     };
+    // After a theme switch the next hover loads that theme's screenshot.
+    themeListeners.push(function () { current = ''; });
     var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, placed = false, current = '';
     var step = function () {
       var k = reduced() ? 1 : 0.18;
@@ -311,8 +377,9 @@ var MOTION = {
       if (e.pointerType !== 'mouse' || !fineMq || !fineMq.matches) { hidePeek(); return; }
       var row = e.target.closest ? e.target.closest('[data-preview]') : null;
       var key = row ? row.getAttribute('data-preview') : '';
-      if (!key || !shots[key]) { hidePeek(); return; }
-      if (key !== current) { current = key; peekImg.src = shots[key]; }
+      var set = shots[currentTheme()];
+      if (!key || !set[key]) { hidePeek(); return; }
+      if (key !== current) { current = key; peekImg.src = set[key]; }
       var w = peek.offsetWidth, h = peek.offsetHeight;
       tx = Math.min(e.clientX + 24, window.innerWidth - w - 12);
       ty = Math.max(12, Math.min(e.clientY - h * 0.35, window.innerHeight - h - 12));
