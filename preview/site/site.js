@@ -299,12 +299,34 @@ var MOTION = {
       for (var i = pending.length - 1; i >= 0; i--) {
         if (pending[i].el.getBoundingClientRect().bottom <= 0) snap(pending[i]);
       }
+      // Some units can never climb to the trigger line: those near the end of
+      // the page in a tall window, or everything once the end is reached (or the
+      // window holds the whole page). Play those as soon as they are on screen.
+      var h = window.innerHeight || root.clientHeight;
+      var docH = Math.max(root.scrollHeight, document.body ? document.body.scrollHeight : 0);
+      var y = window.pageYOffset || root.scrollTop || 0;
+      var left = Math.max(0, docH - h - y);          // scroll distance remaining
+      var line = h * (1 - MOTION.triggerInset);      // where the observer fires
+      if (pending.length) {
+        var rest = pending.filter(function (u) {
+          var top = u.el.getBoundingClientRect().top;
+          if (top >= h) return false;
+          return left <= 4 || (top - left > line - 1 && top < h - 24);
+        });
+        rest.sort(function (a, b) {
+          return (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
+        });
+        var now = performance.now();
+        rest.forEach(function (u) { play(u, now); });
+      }
     };
     var onSweep = function () {
       if (pending.length && !sweepTick) { sweepTick = true; requestAnimationFrame(sweep); }
     };
     window.addEventListener('scroll', onSweep, { passive: true });
     window.addEventListener('resize', onSweep);
+    window.addEventListener('load', onSweep);
+    onSweep();
   }
 
   /* ---- Scroll-fill on the About statement ---- */
