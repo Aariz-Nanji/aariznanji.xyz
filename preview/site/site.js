@@ -408,11 +408,10 @@ var MOTION = {
      Each screen is a screenshot with real buttons laid over the controls drawn
      on it. Boxes are [x, y, width, height] in the screenshot's own points
      (393 x 852 for the phone, 1280 x 800 for the Mac), so they scale with it.
-     Only controls that have a screen to go to get a button.
+     Every control drawn on a screen gets a button.
      Add ?debug to the address to see the boxes. ---- */
   var VERB = fineMq && fineMq.matches ? 'Click' : 'Tap';
   var DEMO_DEBUG = /[?&]debug\b/.test(location.search);
-  var BACK = [19, 66, 56, 56];
 
   /* App overlays are laid out at the screenshot's own 393 x 852 points and
      scaled to the phone, so their measurements read straight off the designs. */
@@ -440,7 +439,7 @@ var MOTION = {
     var fallback = setTimeout(done, 2500);
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600&display=swap';
+    link.href = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap';
     link.addEventListener('error', done);
     link.addEventListener('load', function () {
       if (!(document.fonts && document.fonts.load)) { done(); return; }
@@ -460,195 +459,145 @@ var MOTION = {
   }
   var BOOKMARK = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.5A1.5 1.5 0 0 1 2.5 0h7A1.5 1.5 0 0 1 11 1.5V14L6 10.5 1 14z" fill="currentColor"/></svg>';
 
-  function off(label, box) { return { off: true, label: label, box: box }; }
-  var MORE = [321, 68, 52, 52], SHARE = [260, 68, 52, 52];
+  var BACK = [20.5, 68, 52, 52], MORE = [321.5, 68, 52, 52], SHARE = [259.5, 68, 52, 52];
+  var TAB1 = [20.5, 260, 112, 44], TAB2 = [140.5, 260, 113, 44], TAB3 = [261.5, 260, 111, 44];
+  var SETBACK = [20.5, 70, 130, 52], WHOLE = [10, 10, 373, 832];
 
+  /* The screens that are still pictures. `r` is the control's own corner
+     radius in points, so an outline follows its shape. The Library, Search,
+     Folders, New folder and the plain pages are real HTML: murmur-app.js. */
   var PHONE = {
     w: 393, h: 852, iw: 786, ih: 1704, start: 'library',
     screens: {
-      library: {
-        src: 'assets/demo-library.webp', depth: 0, name: 'Library', hint: '{v} Record.',
-        alt: 'Murmur on iPhone: the lecture library, with lecture cards and a Record button',
-        hots: [
-          { to: 'recording', label: 'Record', box: [238, 748, 138, 64], lead: true },
-          { to: 'search', label: 'Search', box: [258, 74, 56, 56] },
-          { to: 'settings', label: 'Settings', box: [320, 74, 56, 56] },
-          { to: 'processing', label: 'Open Thermodynamics 4, Entropy: notes still being written', box: [21, 225, 352, 155] },
-          { to: 'note', label: 'Open Eigenvalues and eigenvectors', box: [21, 393, 170, 167] },
-          off('The All filter', [25, 171, 51, 34]),
-          off('The Linear Algebra filter', [85, 171, 147, 34]),
-          off('The Thermodynamics filter', [240, 171, 153, 34]),
-          off('The July Crisis lecture', [204, 394, 170, 119]),
-          off('The Study skills lecture', [204, 526, 170, 145]),
-          off('The Externalities lecture', [21, 575, 171, 208]),
-          off('The Determinants lecture', [204, 684, 170, 60]),
-          off('The Chirality lecture', [21, 797, 171, 55])
-        ]
-      },
       recording: {
         src: 'assets/demo-recording.webp', depth: 1, name: 'Recording', hint: '{v} Mark to pin a moment, then Stop.',
         alt: 'Murmur on iPhone: recording a lecture, with a running timer, a waveform, marked moments, and Pause, Mark and Stop buttons',
         hots: [
-          { action: 'mark', label: 'Mark this moment', box: [150, 651, 94, 122], lead: true },
-          { action: 'pause', label: 'Pause or resume the recording', box: [30, 668, 68, 88] },
-          { to: 'processing', label: 'Stop recording', box: [297, 668, 66, 86] },
-          off('The recording menu', [20, 68, 52, 52]),
-          off('Changing the folder', [38, 216, 136, 34])
+          { action: 'mark', label: 'Mark this moment', box: [153.5, 654, 88, 88], r: 24, lead: true },
+          { action: 'pause', label: 'Pause or resume the recording', box: [38.5, 672, 52, 52], r: 14 },
+          { to: 'processing', label: 'Stop recording', box: [303.5, 672, 52, 52], r: 14 },
+          { action: 'recMenu', label: 'Recording menu', box: [20.5, 68, 52, 52], r: 14 }
         ]
       },
       processing: {
         src: 'assets/demo-processing.webp', depth: 2, name: 'After you stop', hint: 'The notes are being written. {v} Marks to see yours.',
         alt: 'Murmur on iPhone: a lecture that is saved, transcribed and uploaded, with its notes being written',
         hots: [
-          { to: 'library', label: 'Back to the library', box: BACK },
-          { to: 'tmarks', label: 'Marks for this lecture', box: [267, 663, 110, 48], lead: true },
-          off('The lecture menu', MORE),
-          off('The whole transcript of this lecture', [20, 765, 353, 56])
+          { action: 'lback', label: 'Back', box: BACK, r: 14 },
+          { to: 'tmarks', label: 'Marks for this lecture', box: [271, 669, 102, 36], r: 12, lead: true },
+          { action: 'menuTh4', label: 'Lecture menu', box: MORE, r: 14 },
+          { action: 'readTh4', label: 'Read the whole transcript', box: [20.5, 762, 353, 56], r: 14 }
         ]
       },
       tmarks: {
         src: 'assets/demo-processing.webp', depth: 3, name: 'Your marks', hint: 'Every mark keeps its time. {v} Notes to go back.',
         alt: 'Murmur on iPhone: the marks made during a lecture, listed by time',
         hots: [
-          { to: 'processing', label: 'Back', box: BACK },
-          { to: 'processing', label: 'Notes', box: [21, 258, 112, 48], lead: true },
-          off('The transcript of this lecture', [141, 258, 113, 48]),
-          off('The lecture menu', MORE)
+          { to: 'processing', label: 'Back', box: BACK, r: 14 },
+          { to: 'processing', label: 'Notes', box: TAB1, r: 12, lead: true },
+          { action: 'readTh4', label: 'Transcript', box: TAB2, r: 12 },
+          { action: 'menuTh4', label: 'Lecture menu', box: MORE, r: 14 }
         ]
       },
       note: {
-        src: 'assets/demo-note.webp', depth: 1, name: 'Lecture note', hint: '{v} Transcript or Marks.',
+        src: 'assets/demo-note.webp', depth: 2, name: 'Lecture note', hint: '{v} Transcript or Marks.',
         alt: 'Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results',
         hots: [
-          { to: 'library', label: 'Back to the library', box: BACK },
-          { to: 'transcript', label: 'Transcript', box: [141, 258, 113, 48], lead: true },
-          { to: 'marks', label: 'Marks', box: [262, 258, 112, 48] },
-          off('Export', SHARE),
-          off('The lecture menu', MORE)
+          { action: 'lback', label: 'Back', box: BACK, r: 14 },
+          { to: 'transcript', label: 'Transcript', box: TAB2, r: 12, lead: true },
+          { to: 'marks', label: 'Marks', box: TAB3, r: 12 },
+          { to: 'transcript', label: 'Go to 27:41 in the transcript', box: [20.5, 489, 353, 140], r: 12 },
+          { action: 'exportEig', label: 'Export', box: SHARE, r: 14 },
+          { action: 'menuEig', label: 'Lecture menu', box: MORE, r: 14 }
         ]
       },
       transcript: {
-        src: 'assets/demo-transcript.webp', depth: 1, name: 'Transcript', hint: '{v} Notes, Marks, or the back arrow.',
+        src: 'assets/demo-transcript.webp', depth: 2, name: 'Transcript', hint: '{v} Notes, Marks, or the back arrow.',
         alt: 'Murmur on iPhone: the transcript of a lecture, with a marked passage',
         hots: [
-          { to: 'library', label: 'Back to the library', box: BACK },
-          { to: 'note', label: 'Notes', box: [21, 258, 112, 48], lead: true },
-          { to: 'marks', label: 'Marks', box: [262, 258, 112, 48] },
-          off('Export', SHARE),
-          off('The lecture menu', MORE)
+          { action: 'lback', label: 'Back', box: BACK, r: 14 },
+          { to: 'note', label: 'Notes', box: TAB1, r: 12, lead: true },
+          { to: 'marks', label: 'Marks', box: TAB3, r: 12 },
+          { action: 'exportEig', label: 'Export', box: SHARE, r: 14 },
+          { action: 'menuEig', label: 'Lecture menu', box: MORE, r: 14 }
         ]
       },
       marks: {
-        src: 'assets/demo-note.webp', depth: 1, name: 'Marks', hint: 'One mark, with the quote around it. {v} Notes.',
+        src: 'assets/demo-note.webp', depth: 2, name: 'Marks', hint: 'One mark, with the quote around it. {v} Notes.',
         alt: 'Murmur on iPhone: the marks made in a lecture, each with the quote around it',
         hots: [
-          { to: 'library', label: 'Back to the library', box: BACK },
-          { to: 'note', label: 'Notes', box: [21, 258, 112, 48], lead: true },
-          { to: 'transcript', label: 'Transcript', box: [141, 258, 113, 48] },
-          off('Export', SHARE),
-          off('The lecture menu', MORE)
-        ]
-      },
-      search: {
-        src: 'assets/demo-search.webp', depth: 1, name: 'Search', hint: '{v} the search field.',
-        alt: 'Murmur on iPhone: search, with recent searches and folders',
-        hots: [
-          { to: 'results', label: 'Search for eigen', box: [22, 74, 284, 56], lead: true },
-          { to: 'library', label: 'Cancel search', box: [310, 80, 70, 44] },
-          { to: 'results', ghost: true, box: [0, 553, 393, 232] },
-          off('Clearing recent searches', [326, 196, 54, 32]),
-          off('This recent search', [22, 232, 351, 50]),
-          off('This recent search', [22, 284, 351, 50]),
-          off('This recent search', [22, 336, 351, 50]),
-          off('Searching in Linear Algebra', [25, 446, 147, 36]),
-          off('Searching in Thermodynamics', [179, 446, 168, 36]),
-          off('Searching in Modern History', [25, 490, 154, 36]),
-          off('Searching in Microeconomics', [187, 490, 163, 36]),
-          off('Switching keyboards', [16, 785, 46, 40]),
-          off('Dictation', [332, 785, 46, 40])
-        ]
-      },
-      results: {
-        src: 'assets/demo-search-results.webp', depth: 2, name: 'Search results', hint: '{v} a result.',
-        alt: 'Murmur on iPhone: live search results for eigen, in lecture titles, notes and transcripts',
-        hots: [
-          { to: 'search', label: 'Clear the search', box: [254, 84, 36, 36] },
-          { to: 'library', label: 'Cancel search', box: [310, 80, 70, 44] },
-          { to: 'note', label: 'Open Eigenvalues and eigenvectors', box: [22, 170, 351, 88] },
-          { to: 'match', label: 'Open the match in the notes', box: [22, 302, 351, 80], lead: true },
-          off('This result', [22, 394, 351, 82]),
-          off('This result', [22, 524, 351, 36]),
-          off('Typing another search', [0, 562, 393, 266])
+          { action: 'lback', label: 'Back', box: BACK, r: 14 },
+          { to: 'note', label: 'Notes', box: TAB1, r: 12, lead: true },
+          { to: 'transcript', label: 'Transcript', box: TAB2, r: 12 },
+          { to: 'transcript', label: 'Go to 27:41 in the transcript', box: [20, 324, 353, 141], r: 12 },
+          { action: 'exportEig', label: 'Export', box: SHARE, r: 14 },
+          { action: 'menuEig', label: 'Lecture menu', box: MORE, r: 14 }
         ]
       },
       match: {
-        src: 'assets/demo-search-match.webp', depth: 3, name: 'A match in the notes', hint: '{v} Done.',
+        src: 'assets/demo-search-match.webp', depth: 3, name: 'A match in the notes', hint: '{v} the arrows to step through, then Done.',
         alt: 'Murmur on iPhone: a lecture note opened at a search match, with the matching result outlined',
         hots: [
-          { to: 'results', label: 'Back to the search results', box: BACK },
-          { to: 'note', label: 'Done', box: [296, 199, 76, 50], lead: true },
-          off('The previous match', [194, 201, 46, 46]),
-          off('The next match', [245, 201, 46, 46]),
-          off('Export', SHARE),
-          off('The lecture menu', MORE)
+          { action: 'matchBack', label: 'Back to the search', box: BACK, r: 14 },
+          { to: 'note', label: 'Done', box: [297.5, 202, 70, 44], r: 12, lead: true },
+          { action: 'matchPrev', label: 'Previous match', box: [192.5, 202, 45, 44], r: 12 },
+          { action: 'matchNext', label: 'Next match', box: [245, 202, 45, 44], r: 12 },
+          { action: 'exportEig', label: 'Export', box: SHARE, r: 14 },
+          { action: 'menuEig', label: 'Lecture menu', box: MORE, r: 14 }
         ]
       },
       settings: {
-        src: 'assets/demo-settings.webp', depth: 1, name: 'Settings', hint: '{v} a row with a screen behind it.',
+        src: 'assets/demo-settings.webp', depth: 1, name: 'Settings', hint: '{v} any row.',
         alt: 'Murmur on iPhone: settings for privacy, recording, the library and this iPhone',
         hots: [
-          { to: 'library', label: 'Back to Lectures', box: [19, 68, 134, 56] },
-          { to: 'lockset', label: 'Lock Screen and widgets', box: [22, 230, 351, 52] },
-          { to: 'markset', label: 'Marks', box: [22, 383, 351, 52] },
-          { to: 'folders', label: 'Folders', box: [22, 534, 351, 54], lead: true },
-          off('How Murmur handles your recordings', [22, 283, 351, 52]),
-          off('The speech model setting', [22, 436, 351, 52]),
-          off('The server setting', [22, 636, 351, 52]),
-          off('The device key', [22, 689, 351, 52])
+          { to: 'library', label: 'Back to Lectures', box: SETBACK, r: 14 },
+          { to: 'lockset', label: 'Lock Screen and widgets', box: [22.5, 232, 349, 48], r: 12 },
+          { action: 'privacy', label: 'How Murmur handles your recordings', box: [22.5, 285, 349, 48], r: 12 },
+          { to: 'markset', label: 'Marks', box: [22.5, 385, 349, 48], r: 12 },
+          { action: 'model', label: 'Speech model', box: [22.5, 438, 349, 48], r: 12 },
+          { to: 'folders', label: 'Folders', box: [22.5, 537, 349, 49], r: 12, lead: true },
+          { action: 'server', label: 'Server', box: [22.5, 638, 349, 48], r: 12 },
+          { action: 'key', label: 'Device key', box: [22.5, 691, 349, 48], r: 12 }
         ]
       },
       lockset: {
-        src: 'assets/demo-lockset.webp', depth: 2, name: 'Lock Screen and widgets', hint: '{v} Settings to go back.',
+        src: 'assets/demo-lockset.webp', depth: 2, name: 'Lock Screen and widgets', hint: '{v} the switch, or a row under it.',
         alt: 'Murmur on iPhone: the Lock Screen and widgets setting, with a preview of the recording as anyone near the phone sees it',
         hots: [
-          { to: 'settings', label: 'Back to Settings', box: [19, 68, 130, 56], lead: true },
-          off('The lecture name switch', [20, 478, 353, 56]),
-          off('Home Screen widgets', [20, 662, 353, 49]),
-          off('Lock Screen widgets', [20, 711, 353, 49]),
-          off('StandBy', [20, 760, 353, 49])
+          { to: 'settings', label: 'Back to Settings', box: [20.5, 70, 126, 52], r: 14, lead: true },
+          { to: 'whome', label: 'Home Screen widgets', box: [22.5, 665, 349, 45], r: 12 },
+          { to: 'wlock', label: 'Lock Screen widgets', box: [22.5, 713, 349, 45], r: 12 },
+          { action: 'standby', label: 'StandBy', box: [22.5, 762, 349, 45], r: 12 }
         ]
       },
       markset: {
-        src: 'assets/demo-markset.webp', depth: 2, name: 'Marks setting', hint: '{v} Settings to go back.',
+        src: 'assets/demo-markset.webp', depth: 2, name: 'Marks setting', hint: '{v} the switch, or Settings to go back.',
         alt: 'Murmur on iPhone: the Marks setting, with a preview of how a mark comes back in the notes',
         hots: [
-          { to: 'settings', label: 'Back to Settings', box: [19, 68, 130, 56], lead: true },
-          off('The add-a-word switch', [20, 452, 353, 56])
+          { to: 'settings', label: 'Back to Settings', box: [20.5, 70, 126, 52], r: 14, lead: true }
         ]
       },
-      folders: {
-        src: 'assets/demo-folders.webp', depth: 2, name: 'Folders', hint: '{v} the plus for a new folder.',
-        alt: 'Murmur on iPhone: folders, each with a subject that shapes its notes',
+      whome: {
+        src: 'assets/demo-widgets-home.webp', depth: 3, name: 'Home Screen widgets', hint: '{v} a widget, or anywhere else to go back.', bare: true,
+        alt: 'Murmur widgets on the Home Screen: a revision widget for Linear Algebra and a recording widget with a Mark button',
         hots: [
-          { to: 'settings', label: 'Back to Settings', box: [19, 68, 130, 56] },
-          { to: 'newfolder', label: 'New folder', box: [321, 70, 52, 52], lead: true },
-          off('The Linear Algebra folder', [22, 266, 351, 65]),
-          off('The Thermodynamics folder', [22, 331, 351, 65]),
-          off('The Microeconomics folder', [22, 396, 351, 65]),
-          off('The Modern History folder', [22, 461, 351, 65]),
-          off('The Organic Chemistry folder', [22, 526, 351, 65]),
-          off('The No folder group', [22, 611, 351, 64])
+          { to: 'lockset', label: 'Back to Lock Screen and widgets', box: WHOLE, r: 46, flat: true },
+          { to: 'note', label: 'Open Eigenvalues and eigenvectors', box: [36.5, 149, 157, 104], r: 14 },
+          { action: 'libLA', label: 'Linear Algebra lectures', box: [201.5, 149, 157, 104], r: 14 },
+          { to: 'note', label: 'Open the practice question’s lecture', box: [36.5, 261, 322, 161], r: 14 },
+          { to: 'recording', label: 'Record', box: [306.5, 93, 44, 44], r: 12 },
+          { to: 'recording', label: 'Open the recording', box: [28.5, 452, 338, 158], r: 28 },
+          { to: 'recording', label: 'Mark', box: [266.5, 468, 84, 126], r: 18 }
         ]
       },
-      newfolder: {
-        src: 'assets/demo-newfolder.webp', depth: 3, name: 'New folder', hint: 'A folder has a subject, and the subject shapes the notes. {v} Cancel.',
-        alt: 'Murmur on iPhone: a new folder, with a name, a colour and a subject that sets the kind of notes',
+      wlock: {
+        src: 'assets/demo-widgets-lock.webp', depth: 3, name: 'Lock Screen widgets', hint: '{v} a widget, or anywhere else to go back.', bare: true,
+        alt: 'Murmur widgets on the Lock Screen: a record button, the lecture being written up, and a count of notes that are ready',
         hots: [
-          { to: 'folders', label: 'Cancel', box: [20, 70, 96, 54], lead: true },
-          off('Saving a folder', [288, 70, 86, 54]),
-          off('Naming the folder', [20, 222, 353, 58]),
-          off('Choosing a colour', [20, 318, 353, 60]),
-          off('Choosing a subject', [20, 414, 353, 156])
+          { to: 'lockset', label: 'Back to Lock Screen and widgets', box: WHOLE, r: 46, flat: true },
+          { to: 'recording', label: 'Record', box: [33.5, 210, 72, 72], r: 36 },
+          { to: 'processing', label: 'Open Thermodynamics 4', box: [117.5, 210, 160, 72], r: 14 },
+          { to: 'library', label: 'Open the library', box: [289.5, 210, 72, 72], r: 36 }
         ]
       }
     }
@@ -712,8 +661,9 @@ var MOTION = {
         each(first.querySelectorAll('source'), function (s) { s.parentNode.removeChild(s); });
         first.classList.remove('demo-first');
         d.appendChild(first);
-        if (img.getAttribute('src') !== srcFor(id)) img.src = srcFor(id);
-      } else {
+        if (sc.src && img.getAttribute('src') !== srcFor(id)) img.src = srcFor(id);
+        if (!sc.src) img = null;
+      } else if (sc.src) {
         img = document.createElement('img');
         img.alt = sc.alt;
         img.decoding = 'async';
@@ -722,17 +672,16 @@ var MOTION = {
         img.src = srcFor(id);
         d.appendChild(img);
       }
-      sc.hots.forEach(function (h) {
+      (sc.hots || []).forEach(function (h) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'hot' + (h.lead ? ' hot--lead' : '') + (h.ghost ? ' hot--ghost' : '') + (h.off ? ' hot--off' : '');
+        b.className = 'hot' + (h.lead ? ' hot--lead' : '') + (h.flat ? ' hot--flat' : '');
         b.style.left = pct(h.box[0], cfg.w);
         b.style.top = pct(h.box[1], cfg.h);
         b.style.width = pct(h.box[2], cfg.w);
         b.style.height = pct(h.box[3], cfg.h);
-        if (h.ghost) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
-        else if (h.off) { b.setAttribute('aria-label', h.label + ': not in this demo'); b.setAttribute('aria-disabled', 'true'); }
-        else b.setAttribute('aria-label', h.label);
+        if (h.r) b.style.borderRadius = (h.r / cfg.w * 100).toFixed(3) + 'cqw';
+        b.setAttribute('aria-label', h.label);
         b.addEventListener('click', function () { act(h); });
         d.appendChild(b);
       });
@@ -743,16 +692,16 @@ var MOTION = {
       return nodes[id];
     }
     function preload(id) {
-      cfg.screens[id].hots.forEach(function (h) { if (h.to && !h.off) build(h.to); });
+      (cfg.screens[id].hots || []).forEach(function (h) { if (h.to && cfg.screens[h.to] && cfg.screens[h.to].src) build(h.to); });
     }
-    function caption(hint) {
+    function caption(hint, name) {
       var sc = cfg.screens[current];
-      if (capName) capName.textContent = sc.name;
+      if (capName) capName.textContent = name || sc.name;
       if (capHint) capHint.textContent = (hint || sc.hint).replace('{v}', VERB);
     }
     function focusLead() {
       var n = nodes[current];
-      var b = n.el.querySelector('.hot--lead') || n.el.querySelector('.hot:not(.hot--off)');
+      var b = n.el.querySelector('.hot--lead, .tap.lead') || n.el.querySelector('.hot:not(.hot--flat), .tap');
       if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
     }
     function go(id) {
@@ -783,7 +732,6 @@ var MOTION = {
     }
     function act(h) {
       touch();
-      if (h.off) { caption(h.label + ' isn\u2019t part of this demo.'); return; }
       if (h.action && opts.actions && opts.actions[h.action]) opts.actions[h.action](api);
       if (h.to) go(h.to);
     }
@@ -816,7 +764,13 @@ var MOTION = {
     if (capEl) { capEl.setAttribute('aria-live', 'polite'); capEl.setAttribute('aria-atomic', 'true'); }
 
     el.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && current !== cfg.start) { e.preventDefault(); api.restart(); focusLead(); }
+      if (e.key !== 'Escape') return;
+      if (opts.onEscape && opts.onEscape()) { e.preventDefault(); return; }
+      if (current !== cfg.start) { e.preventDefault(); api.restart(); focusLead(); }
+    });
+    // The screens built as HTML carry their own buttons: any of them counts as use.
+    el.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.tap, input')) touch();
     });
     if (opts.restartBtn) {
       opts.restartBtn.addEventListener('click', function () {
@@ -827,8 +781,9 @@ var MOTION = {
     // Screens with a light and a dark version follow the theme, in place.
     themeListeners.push(function () {
       Object.keys(nodes).forEach(function (id) {
+        if (!cfg.screens[id].src) return;
         var want = srcFor(id);
-        if (nodes[id].img.getAttribute('src') !== want) nodes[id].img.src = want;
+        if (nodes[id].img && cfg.screens[id].src && nodes[id].img.getAttribute('src') !== want) nodes[id].img.src = want;
       });
     });
     return api;
@@ -944,6 +899,10 @@ var MOTION = {
     };
 
     fitApp(phoneEl);
+    var app = window.MurmurApp ? window.MurmurApp({ host: phoneEl, VERB: VERB }) : null;
+    if (app) Object.keys(app.screens).forEach(function (id) { PHONE.screens[id] = app.screens[id]; });
+    var appExtra = app ? app.extra : {};
+    var appActions = app ? app.actions : {};
     phone = makeDemo(phoneEl, PHONE, document.getElementById('phone-cap'), {
       label: 'Murmur on iPhone, an interactive demo',
       restartBtn: restartBtn,
@@ -962,6 +921,7 @@ var MOTION = {
           pause.innerHTML = '<span class="rec-pause-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></svg></span><span class="rec-pause-label">Resume</span>';
           [recTime, wave, recCount, recList, pill, pause].forEach(function (n) { recEl.appendChild(n); });
           d.insertBefore(recEl, d.querySelector('.hot'));
+          if (app) app.recording(d);
           drawRec(false);
           appFont(function () { recEl.classList.add('is-ready'); });
         },
@@ -982,7 +942,10 @@ var MOTION = {
           var m = marksStage();
           m.render([{ t: '27:41', q: '“This exact question, a 2×2 with a repeated root, has been on the paper three years running.”' }]);
           d.insertBefore(m.el, d.querySelector('.hot'));
-        }
+        },
+        library: appExtra.library, search: appExtra.search, lnote: appExtra.lnote, sdetail: appExtra.sdetail,
+        folders: appExtra.folders, newfolder: appExtra.newfolder, match: appExtra.match,
+        settings: appExtra.settings, lockset: appExtra.lockset, markset: appExtra.markset
       },
       actions: {
         mark: function (demo) {
@@ -996,7 +959,14 @@ var MOTION = {
           recPaused = !recPaused;
           if (recEl) recEl.classList.toggle('is-paused', recPaused);
           demo.caption(recPaused ? 'Paused at ' + clock(recSecs) + '. {v} Resume to carry on.' : 'Recording again. {v} Mark, or Stop.');
-        }
+        },
+        recMenu: function (demo) {
+          appActions.recMenu(demo, function () { recStop(); recReset(); drawMarksOut(); demo.go('library'); });
+        },
+        lback: appActions.lback, exportEig: appActions.exportEig, menuEig: appActions.menuEig, menuTh4: appActions.menuTh4,
+        readTh4: appActions.readTh4, matchPrev: appActions.matchPrev, matchNext: appActions.matchNext, matchBack: appActions.matchBack,
+        privacy: appActions.privacy, model: appActions.model, server: appActions.server, key: appActions.key,
+        standby: appActions.standby, libLA: appActions.libLA
       },
       onShow: function (id, prev) {
         if (id === 'recording') {
@@ -1006,8 +976,11 @@ var MOTION = {
           recStop();
         }
         if (id === 'processing' || id === 'tmarks') drawMarksOut();
+        phoneEl.classList.toggle('no-clock', !!PHONE.screens[id].bare);
+        if (app) app.onShow(id, prev);
       },
-      onRestart: function () { recStop(); recReset(); drawMarksOut(); },
+      onRestart: function () { recStop(); recReset(); drawMarksOut(); if (app) app.reset(); },
+      onEscape: function () { return app ? app.escape() : false; },
       onUse: function () {
         sessionFlag('demo-used', true);
         if (restartBtn) restartBtn.hidden = false;
@@ -1015,6 +988,11 @@ var MOTION = {
       }
     });
     phoneEl.appendChild(hint);
+    if (app) {
+      app.bind(phone);
+      phoneEl.querySelector('.demo-screens').appendChild(app.overlay);
+    }
+    appFont(function () { phoneEl.classList.add('app-font'); });
 
     /* The status bar shows the real time, as a phone would. */
     var sbClock = el('div', 'sb-clock');
@@ -1028,19 +1006,21 @@ var MOTION = {
     phoneEl.querySelector('.demo-screens').appendChild(sbClock);
     appFont(function () { sbClock.classList.add('is-ready'); });
 
-    /* "Show what's tappable": outlines every live control for a few seconds. */
+    /* "Show what's tappable": outlines every control, each in its own shape.
+       They stay until the reader uses the phone, or presses the button again. */
     if (showBtn) {
-      var showTimer = 0;
+      var showing = false;
+      var setShow = function (on) {
+        showing = on;
+        phoneEl.classList.toggle('show-hots', on);
+        showBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      };
       showBtn.addEventListener('click', function () {
-        clearTimeout(showTimer);
-        phoneEl.classList.add('show-hots');
-        showBtn.setAttribute('aria-pressed', 'true');
-        phone.caption('Outlined controls work. Dimmed ones aren’t in this demo.');
-        showTimer = setTimeout(function () {
-          phoneEl.classList.remove('show-hots');
-          showBtn.setAttribute('aria-pressed', 'false');
-        }, 4000);
+        setShow(!showing);
+        if (showing) phone.caption('Everything outlined does something. {v} any of it.');
+        else phone.caption();
       });
+      phoneEl.addEventListener('click', function () { if (showing) setShow(false); }, true);
     }
 
     /* Load the next screens and play the first cue once the phone is near. */
