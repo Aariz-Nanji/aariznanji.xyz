@@ -9,6 +9,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/preview/preview.css">
+<style>
+/* Five tabs: scroll sideways on narrow screens instead of squeezing. */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: 1 0 auto; white-space: nowrap; }
+</style>
 </head>
 <body>
 <main class="wrap wrap--wide">
@@ -23,6 +29,8 @@
   <div class="tabs" role="tablist" aria-label="Artboards">
     <button type="button" role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="true">Desktop</button>
     <button type="button" role="tab" id="tab-mobile" aria-controls="panel-mobile" aria-selected="false" tabindex="-1">Mobile</button>
+    <button type="button" role="tab" id="tab-desktop-dark" aria-controls="panel-desktop-dark" aria-selected="false" tabindex="-1">Desktop dark</button>
+    <button type="button" role="tab" id="tab-mobile-dark" aria-controls="panel-mobile-dark" aria-selected="false" tabindex="-1">Mobile dark</button>
     <button type="button" role="tab" id="tab-motion" aria-controls="panel-motion" aria-selected="false" tabindex="-1">Motion notes</button>
   </div>
 
@@ -32,6 +40,14 @@
 
   <section class="panel panel--narrow" id="panel-mobile" role="tabpanel" aria-labelledby="tab-mobile" data-src="/preview/designs/img/mobile.png" data-alt="Landing page design at phone width" hidden>
     <div class="panel__bar"><span>Mobile, 390 wide</span></div>
+  </section>
+
+  <section class="panel" id="panel-desktop-dark" role="tabpanel" aria-labelledby="tab-desktop-dark" data-src="/preview/designs/img/desktop-dark.png" data-alt="Landing page design in dark mode at desktop width" hidden>
+    <div class="panel__bar"><span>Desktop dark, 1440 wide</span></div>
+  </section>
+
+  <section class="panel panel--narrow" id="panel-mobile-dark" role="tabpanel" aria-labelledby="tab-mobile-dark" data-src="/preview/designs/img/mobile-dark.png" data-alt="Landing page design in dark mode at phone width" hidden>
+    <div class="panel__bar"><span>Mobile dark, 390 wide</span></div>
   </section>
 
   <section class="panel" id="panel-motion" role="tabpanel" aria-labelledby="tab-motion" data-src="/preview/designs/img/motion-notes.png" data-alt="Notes on where each motion happens on the page" hidden>
