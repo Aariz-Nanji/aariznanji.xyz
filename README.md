@@ -11,9 +11,10 @@ A private section for looking at work in progress from any device.
 
 | Path | What it is |
 |---|---|
-| `/preview/` | Hub with links to the two pages below |
+| `/preview/` | Hub with links to the pages below |
 | `/preview/designs/` | Viewer for artboards exported from the Paper file |
 | `/preview/motion/` | The motion lab: the ten approved motions |
+| `/preview/site/` | The v3 landing page, built with its motions. Self-contained (relative paths only): launching it is moving the contents of `preview/site/` to the repo root |
 
 To update the designs, export the artboards from Paper as PNG and save them as
 `preview/designs/img/desktop.png`, `mobile.png` and `motion-notes.png`. A tab
@@ -50,3 +51,9 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000/preview/. The password gate only runs on
 Vercel, not on the local server.
+
+## The site (currently in `preview/site/`)
+
+- `index.html`, `site.css`, `site.js`, `assets/`. No build step, no libraries.
+- Content comes from the personal-website brief and the v3 Paper artboards; tokens in `site.css` use the Paper file's names.
+- Booking link: set `BOOKING_URL` at the top of `site.js`. The "Book a call" button stays hidden while it is empty.
