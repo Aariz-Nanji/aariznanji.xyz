@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aariz — Motion lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the design-system page pattern. A 240px rail explains, a stage on the right performs. Single light theme by choice (the design system is paper and ink). */
+:root {
+  color-scheme: light;
+  --milk: #FDFDFC;
+  --concrete: #F7F8F4;
+  --white: #FFFFFF;
+  --ink: #1C1B1B;
+  --ink-70: rgba(28,27,27,.70);
+  --ink-50: rgba(28,27,27,.50);
+  --ink-30: rgba(28,27,27,.30);
+  --ink-10: rgba(28,27,27,.10);
+  --ink-05: rgba(28,27,27,.05);
+  --white-95: rgba(255,255,255,.95);
+  --accent: #1335B1;
+  --accent-tint: #B6CFF9;
+  --ph-bg: #F5D188;
+  --ph-ink: #A5380B;
+  --slab: "Roboto Slab", Rockwell, "Courier New", Georgia, serif;
+  --sans: "Google Sans", "Product Sans", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "Google Sans Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.16,1,.3,1);
+  --m: 1; /* motion multiplier: 1 = full, 0 = reduced (opacity only) */
+}
+:root[data-motion="reduced"] { --m: 0; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--milk);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink-50); outline-offset: 2px; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+.page { max-width: 1440px; margin: 0 auto; padding: 48px clamp(16px, 6vw, 96px) 96px; display: flex; flex-direction: column; gap: 80px; }
+
+/* Header */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--ink-10); }
+.wordmark { font-family: var(--slab); font-size: 20px; line-height: 28px; }
+.meta { font-family: var(--mono); font-size: 13px; line-height: 20px; color: var(--ink-70); }
+.titlerow { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; flex-wrap: wrap; padding-top: 56px; }
+.title { font-family: var(--slab); font-weight: 300; font-size: clamp(56px, 11vw, 128px); line-height: 1.02; letter-spacing: -0.0325em; text-wrap: balance; }
+.intro { display: flex; flex-direction: column; gap: 16px; max-width: 400px; padding-bottom: 12px; }
+.intro p { font-size: 18px; line-height: 27px; color: var(--ink-70); }
+
+.seg { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.seg-label { font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-70); }
+.seg-group { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--ink-05); }
+.seg-group button { border: 0; background: transparent; padding: 6px 12px; border-radius: 4px; font-size: 14px; line-height: 20px; font-weight: 450; cursor: pointer; color: var(--ink-70); transition: background-color .2s var(--ease), color .2s var(--ease); }
+.seg-group button[aria-pressed="true"] { background: var(--white); color: var(--ink); box-shadow: 0 0 0 1px var(--ink-10); }
+
+/* Sections */
+.sec { display: flex; gap: 48px; padding-top: 32px; border-top: 1px solid var(--ink); }
+.rail { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.eyebrow { font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-70); }
+.rail h2 { font-family: var(--slab); font-weight: 300; font-size: 40px; line-height: 46px; letter-spacing: -0.01em; text-wrap: balance; }
+.rail p { font-size: 14px; line-height: 21px; color: var(--ink-70); }
+.spec { font-family: var(--mono); font-size: 12px; line-height: 18px; color: var(--ink-70); }
+.stage { flex: 1; min-width: 0; border: 1px solid var(--ink-10); border-radius: 10px; background: var(--white); padding: clamp(20px, 4vw, 40px); display: flex; flex-direction: column; gap: 24px; }
+.stage.plain { background: transparent; }
+.replay { align-self: flex-start; border: 0; background: transparent; padding: 6px 0; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--ink-70); display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; transition: color .2s var(--ease); }
+.replay:hover { color: var(--ink); }
+.replay svg { transition: transform .5s var(--ease); }
+.replay:hover svg { transform: rotate(calc(-90deg * var(--m))); }
+.ph { display: inline-block; padding: 1px 8px; border-radius: 4px; background: var(--ph-bg); color: var(--ph-ink); font-size: 12px; line-height: 18px; font-weight: 500; }
+.tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 4px; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0; text-transform: none; vertical-align: 1px; }
+.tag.ok { background: rgba(29,133,62,.12); color: #1D853E; }
+.tag.pick { background: var(--accent-tint); color: var(--accent); }
+.note { font-size: 12px; line-height: 18px; color: var(--ink-70); }
+
+@media (max-width: 860px) {
+  .page { gap: 56px; }
+  .sec { flex-direction: column; gap: 24px; }
+  .rail { width: auto; }
+  .rail h2 { font-size: 32px; line-height: 38px; }
+}
+
+/* Shared keyframes. Resting state is always the visible one; .play runs the entrance. */
+@keyframes rise { from { opacity: 0; transform: translateY(calc(var(--d, 16px) * var(--m))); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Buttons (design system) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 6px; border: 1px solid var(--ink); font-weight: 450; font-size: 16px; line-height: 24px; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease); }
+.btn svg { transition: transform .2s var(--ease); flex-shrink: 0; }
+.btn:hover svg, .btn:focus-visible svg { transform: translateX(calc(3px * var(--m))); }
+.btn:active { transform: scale(calc(1 - .03 * var(--m))); }
+.btn-primary { background: var(--ink); color: var(--white-95); }
+.btn-primary:hover, .btn-primary:focus-visible { background: transparent; color: var(--ink); }
+.btn-secondary { background: transparent; color: var(--ink); border-color: var(--ink-30); }
+.btn-secondary:hover, .btn-secondary:focus-visible { background: var(--ink); color: var(--white-95); border-color: var(--ink); }
+.btn-text { border-color: transparent; padding: 10px; background: transparent; }
+.btn-text:hover, .btn-text:focus-visible { background: var(--ink-05); }
+.iconbtn { width: 40px; height: 40px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--white); border: 1px solid var(--ink-10); cursor: pointer; text-decoration: none; transition: background-color .2s var(--ease), transform .2s var(--ease); }
+.iconbtn:hover, .iconbtn:focus-visible { background: var(--concrete); }
+.iconbtn:active { transform: scale(calc(1 - .03 * var(--m))); }
+.rowwrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.group { display: flex; flex-direction: column; gap: 12px; }
+.group + .group { padding-top: 24px; border-top: 1px solid var(--ink-10); }
+.label { font-size: 14px; line-height: 21px; font-weight: 500; }
+
+/* Trays and rows */
+.tray { display: flex; flex-direction: column; gap: 2px; padding: 2px; border-radius: 4px; background: var(--ink-05); }
+.tray.cols { flex-direction: row; flex-wrap: wrap; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 8px 10px 12px; border-radius: 4px; background: var(--white); text-decoration: none; color: inherit; }
+.row .name { width: 200px; flex-shrink: 0; font-size: 16px; line-height: 20px; }
+.row .desc { flex: 1; min-width: 180px; font-size: 14px; line-height: 20px; color: var(--ink-70); }
+.row .date { font-family: var(--mono); font-size: 13px; line-height: 20px; color: var(--ink-70); }
+.row .lane { width: 20px; height: 20px; flex-shrink: 0; }
+.cell { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 10px; border-radius: 4px; background: var(--white); }
+.cell .fig { font-family: var(--slab); font-weight: 300; font-size: 32px; line-height: 38px; font-variant-numeric: tabular-nums; }
+.cell .cap { font-size: 14px; line-height: 20px; color: var(--ink-70); }
+
+/* 01 Hero word-rise */
+.hero { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.hero h3 { font-family: var(--slab); font-weight: 300; font-size: clamp(44px, 8vw, 80px); line-height: 1.04; letter-spacing: -0.02em; }
+.hero .one { font-family: var(--slab); font-weight: 300; font-size: clamp(24px, 3.6vw, 40px); line-height: 1.15; letter-spacing: -0.01em; color: var(--ink-70); }
+.hero .sub { font-size: 18px; line-height: 27px; color: var(--ink-70); max-width: 56ch; }
+.w { display: inline-block; white-space: pre; }
+.hero.play .w { --d: .4em; animation: rise .9s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
+.hero.play .sub { --d: 12px; animation: rise .8s var(--ease) both; animation-delay: .75s; }
+.hero.play .rowwrap { --d: 12px; animation: rise .8s var(--ease) both; animation-delay: .9s; }
+
+/* 02 Scroll reveal */
+.reveal.play .row { animation: rise .5s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+
+/* 04 Links */
+.lnk { color: var(--ink); text-decoration: none; background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 1px; padding-bottom: 2px; transition: background-size .3s var(--ease), color .3s var(--ease); }
+.lnk:hover, .lnk:focus-visible { background-size: 100% 1px; color: var(--accent); }
+.ext { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; font-family: var(--mono); font-size: 13px; line-height: 20px; color: var(--ink-70); transition: color .3s var(--ease); }
+.ext span { background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 1px; padding-bottom: 2px; transition: background-size .3s var(--ease); }
+.ext svg { transition: transform .3s var(--ease); flex-shrink: 0; }
+.ext:hover, .ext:focus-visible { color: var(--accent); }
+.ext:hover span, .ext:focus-visible span { background-size: 100% 1px; }
+.ext:hover svg, .ext:focus-visible svg { transform: translate(calc(2px * var(--m)), calc(-2px * var(--m))); }
+.prose { font-size: 18px; line-height: 30px; max-width: 60ch; }
+
+/* 05 Work index */
+.work .row { cursor: pointer; transition: background-color .3s var(--ease); }
+.work .row .name { transition: transform .4s var(--ease), color .3s var(--ease); }
+.work .row .lane { opacity: 0; transform: translateX(calc(-8px * var(--m))); transition: opacity .3s var(--ease), transform .4s var(--ease); color: var(--accent); }
+.work .row:hover, .work .row:focus-visible { background: var(--concrete); }
+.work .row:hover .name, .work .row:focus-visible .name { transform: translateX(calc(12px * var(--m))); color: var(--accent); }
+.work .row:hover .lane, .work .row:focus-visible .lane { opacity: 1; transform: none; }
+.switch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 36px; height: 20px; border-radius: 999px; background: var(--ink-30); position: relative; transition: background-color .2s var(--ease); flex-shrink: 0; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: var(--white); transition: transform .3s var(--ease); }
+.switch input:checked + .track { background: var(--ink); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--ink-50); outline-offset: 2px; }
+.preview { position: fixed; left: 0; top: 0; z-index: 20; width: 240px; padding: 8px; border-radius: 8px; background: var(--white); border: 1px solid var(--ink-10); box-shadow: 0 16px 40px -20px rgba(28,27,27,.35); pointer-events: none; opacity: 0; transition: opacity .25s var(--ease); display: flex; flex-direction: column; gap: 8px; }
+.preview.on { opacity: 1; }
+.preview .shot { height: 140px; border-radius: 4px; background: var(--concrete); border: 1px dashed var(--ph-ink); display: flex; align-items: center; justify-content: center; }
+.preview .pname { font-size: 14px; line-height: 20px; padding: 0 4px 2px; }
+
+/* 06 Scroll-fill */
+.fill { font-family: var(--slab); font-weight: 300; font-size: clamp(24px, 3.4vw, 36px); line-height: 1.3; letter-spacing: -0.005em; max-width: 30ch; }
+.fill .w { color: var(--ink-30); transition: color .5s var(--ease); }
+.fill .w.on { color: var(--ink); }
+
+/* 07 Stats */
+.stats.play .cell { animation: rise .6s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+
+/* 08 Nav */
+.navstage { height: 340px; overflow-y: auto; overflow-anchor: none; border: 1px solid var(--ink-10); border-radius: 10px; background: var(--milk); position: relative; }
+/* The sticky slot keeps a fixed 78px in the flow, so condensing the bar never changes the scroll height. */
+.navslot { position: sticky; top: 0; z-index: 2; height: 78px; pointer-events: none; }
+.nav { position: absolute; left: 0; right: 0; top: 0; pointer-events: auto; height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; background: rgba(253,253,252,1); border-bottom: 1px solid transparent; transition: height .4s var(--ease), background-color .4s var(--ease), border-color .4s var(--ease), padding .4s var(--ease); }
+.nav .brand { font-family: var(--slab); font-size: 24px; line-height: 31px; transition: font-size .4s var(--ease); white-space: nowrap; }
+.nav .links { display: flex; gap: 4px; }
+.nav .btn-primary { padding: 10px 12px; }
+.nav.scrolled { background: rgba(253,253,252,.75); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: var(--ink-10); }
+:root[data-motion="full"] .nav.scrolled { height: 62px; }
+:root[data-motion="full"] .nav.scrolled .brand { font-size: 20px; }
+.navbody { padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 16px; }
+.navbody h3 { font-family: var(--slab); font-weight: 300; font-size: 32px; line-height: 38px; text-wrap: balance; }
+.navbody p, .navbody li { font-size: 16px; line-height: 24px; color: var(--ink-70); max-width: 62ch; }
+.navbody ul { display: flex; flex-direction: column; gap: 12px; }
+.navbody li { padding-top: 12px; border-top: 1px solid var(--ink-10); }
+@media (max-width: 620px) { .nav .links { display: none; } .nav { padding: 0 16px; } }
+
+/* 09 Waveform graphic */
+.wave { width: 100%; height: auto; display: block; }
+.wave path, .wave line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.wave .sig { stroke: var(--ink); stroke-width: 1.75; }
+.wave .nl { stroke: var(--accent); stroke-width: 2.5; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+:root[data-motion="full"] .wavewrap.play .sig { animation: draw 1.2s var(--ease) both; }
+:root[data-motion="full"] .wavewrap.play .nl { animation: draw .6s var(--ease) both; animation-delay: calc(1s + var(--i) * 120ms); }
+:root[data-motion="reduced"] .wavewrap.play .sig { animation: fade .6s var(--ease) both; }
+:root[data-motion="reduced"] .wavewrap.play .nl { animation: fade .6s var(--ease) both; animation-delay: .3s; }
+.wavecap { display: flex; justify-content: space-between; gap: 16px; font-family: var(--mono); font-size: 12px; line-height: 18px; color: var(--ink-70); }
+
+/* 10 Footer wordmark */
+.wm { font-family: var(--slab); font-weight: 300; font-size: clamp(48px, 12vw, 136px); line-height: 1.1; letter-spacing: -0.03em; overflow: hidden; white-space: nowrap; padding-bottom: .08em; }
+.wm .l { display: inline-block; white-space: pre; }
+.wmwrap { align-self: flex-start; max-width: 100%; display: flex; flex-direction: column; }
+.wmline { display: none; height: 2px; border-radius: 2px; background: var(--accent); transform-origin: 0 50%; }
+.wmwrap[data-variant="e"] .wmline { display: block; }
+.wmpick .seg-group { flex-wrap: wrap; }
+@keyframes lift { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes inkfill { from { color: var(--ink-30); } to { color: var(--ink); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); transform: translateX(-8px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes track { from { opacity: 0; letter-spacing: .03em; } to { opacity: 1; letter-spacing: -0.03em; } }
+@keyframes lineDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* A letter rise */
+:root[data-motion="full"] .wmwrap.play[data-variant="a"] .l { animation: lift 1.1s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+:root[data-motion="reduced"] .wmwrap.play[data-variant="a"] .l { animation: fade .8s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+/* B ink fill (colour only, so it is the same in both modes) */
+.wmwrap.play[data-variant="b"] .l { animation: inkfill .7s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
+/* C soft wipe */
+:root[data-motion="full"] .wmwrap.play[data-variant="c"] .wm { animation: wipe 1.2s var(--ease) both; }
+/* D tracking settle */
+:root[data-motion="full"] .wmwrap.play[data-variant="d"] .wm { animation: track 1.3s var(--ease) both; }
+/* E underline signature */
+:root[data-motion="full"] .wmwrap.play[data-variant="e"] .wm { --d: 12px; animation: rise .8s var(--ease) both; }
+:root[data-motion="full"] .wmwrap.play[data-variant="e"] .wmline { animation: lineDraw .9s var(--ease) both; animation-delay: .45s; }
+/* Reduced: C, D and E become plain fades */
+:root[data-motion="reduced"] .wmwrap.play[data-variant="c"] .wm,
+:root[data-motion="reduced"] .wmwrap.play[data-variant="d"] .wm,
+:root[data-motion="reduced"] .wmwrap.play[data-variant="e"] .wm { animation: fade .8s var(--ease) both; }
+:root[data-motion="reduced"] .wmwrap.play[data-variant="e"] .wmline { animation: fade .6s var(--ease) both; animation-delay: .4s; }
+
+/* Left out */
+.left { display: flex; flex-wrap: wrap; gap: 8px; }
+.left li { padding: 2px 8px; border-radius: 4px; background: var(--ink-05); color: var(--ink-70); font-size: 14px; line-height: 20px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="topbar">
+      <div class="wordmark">Aariz Nanji</div>
+      <div class="meta">Design System · 03 Motion lab</div>
+    </div>
+    <div class="titlerow">
+      <h1 class="title">Motion lab</h1>
+      <div class="intro">
+        <p>Ten small motions for the personal site, each built from the design system and each played once. Hover, scroll and replay them, then keep the ones that feel right.</p>
+        <div class="seg" role="group" aria-label="Motion level">
+          <span class="seg-label">Motion</span>
+          <span class="seg-group">
+            <button type="button" id="motion-full" aria-pressed="true">Full</button>
+            <button type="button" id="motion-reduced" aria-pressed="false">Reduced</button>
+          </span>
+        </div>
+        <p class="note">Reduced swaps every movement for a plain fade. It is what visitors get when their device asks for less motion.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 01 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">01 — Hero<span class="tag ok">Approved</span></div>
+      <h2>Words rise in</h2>
+      <p>The name and one-liner arrive word by word, then the supporting line and buttons follow. Used once, at the top of the home page.</p>
+      <div class="spec">rise .4em · .9s · 70ms apart</div>
+    </div>
+    <div class="stage">
+      <div class="hero" data-demo="hero">
+        <h3 data-split="words">Aariz Nanji</h3>
+        <div class="one" data-split="words" data-offset="2">Grade 10 student who builds with AI.</div>
+        <p class="sub">Head of Content at Vizible, TKS Innovator, and builder of Murmur, an AI notetaker for students.</p>
+        <div class="rowwrap">
+          <a class="btn btn-primary" href="https://github.com/Aariz-Nanji/Murmur">View Murmur</a>
+          <button class="btn btn-secondary" type="button">Get in touch</button>
+        </div>
+      </div>
+      <button class="replay" type="button" data-replay="hero"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">02 — Scroll reveal<span class="tag ok">Approved</span></div>
+      <h2>Rows settle once</h2>
+      <p>When a block scrolls into view, its rows rise a short way and stop. It never replays on the way back up. Used for experience, skills and awards.</p>
+      <div class="spec">rise 16px · .5s · 45ms apart</div>
+    </div>
+    <div class="stage">
+      <div class="label">Experience</div>
+      <div class="tray reveal" data-demo="reveal">
+        <div class="row" style="--i:0"><div class="name">Vizible</div><div class="desc">Head of Content at an AEO startup.</div><div class="date">Feb 2026 – Present</div></div>
+        <div class="row" style="--i:1"><div class="name">The Knowledge Society</div><div class="desc">Innovator, building projects that apply AI to real problems.</div><div class="date">Sep 2026 – Present</div></div>
+        <div class="row" style="--i:2"><div class="name">Spirit of Math</div><div class="desc">Assistant Teacher for advanced math classes.</div><div class="date">Sep 2025 – Jun 2026</div></div>
+      </div>
+      <button class="replay" type="button" data-replay="reveal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">03 — Buttons<span class="tag ok">Approved</span></div>
+      <h2>Ink swaps on hover</h2>
+      <p>Primary empties to an outline and secondary fills with ink. The arrow steps forward 3px and a press sinks the button slightly. Hover or tab through them.</p>
+      <div class="spec">swap .2s · arrow 3px · press .97</div>
+    </div>
+    <div class="stage">
+      <div class="group">
+        <div class="label">Buttons</div>
+        <div class="rowwrap">
+          <button class="btn btn-primary" type="button">View Murmur</button>
+          <button class="btn btn-secondary" type="button">Get in touch</button>
+          <button class="btn btn-primary" type="button">See the repo<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+          <button class="btn btn-secondary" type="button">Read about me<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+          <button class="btn btn-text" type="button">Experience</button>
+        </div>
+      </div>
+      <div class="group">
+        <div class="label">Icon buttons</div>
+        <div class="rowwrap" style="gap:8px">
+          <a class="iconbtn" href="https://github.com/Aariz-Nanji" aria-label="GitHub"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+          <a class="iconbtn" href="https://www.linkedin.com/in/aariz-nanji" aria-label="LinkedIn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
+          <button class="iconbtn" type="button" aria-label="Email (placeholder, no address yet)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></button>
+          <span class="ph">Placeholder · the mail button has no address yet</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">04 — Links<span class="tag ok">Approved</span></div>
+      <h2>Underlines draw in</h2>
+      <p>A hairline in the accent grows from the left under a link, and the arrow on an outside link tips up and right. Used in body copy and the footer.</p>
+      <div class="spec">draw .3s · arrow 2px up-right</div>
+    </div>
+    <div class="stage">
+      <p class="prose">I'm also building <a class="lnk" href="https://github.com/Aariz-Nanji/Murmur">Murmur</a>, an AI notetaker for students. It's built in Swift, with a Next.js backend and a Mac companion app for dictation. You can read more <a class="lnk" href="https://www.linkedin.com/in/aariz-nanji">about me on LinkedIn</a>.</p>
+      <div class="rowwrap" style="gap:32px">
+        <a class="ext" href="https://github.com/Aariz-Nanji/Murmur"><span>github.com/Aariz-Nanji/Murmur</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+        <a class="ext" href="https://www.linkedin.com/in/aariz-nanji"><span>linkedin.com/in/aariz-nanji</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">05 — Work index<span class="tag ok">Approved</span></div>
+      <h2>Rows lean in</h2>
+      <p>On hover a row's title slides 12px and turns periwinkle, and an arrow slips into its lane. A preview card follows the cursor; the switch turns it off.</p>
+      <div class="spec">shift 12px · .4s · preview follows, no tilt</div>
+    </div>
+    <div class="stage">
+      <label class="switch" for="preview-toggle"><input type="checkbox" id="preview-toggle" checked><span class="track"></span>Cursor preview card</label>
+      <div class="tray work" id="work">
+        <a class="row" href="https://github.com/Aariz-Nanji/Murmur" data-name="Murmur"><div class="name">Murmur</div><div class="desc">An AI notetaker for students. Actively building.</div><div class="date">iOS · macOS</div><svg class="lane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+        <div class="row" tabindex="0" data-name="Vizible"><div class="name">Vizible</div><div class="desc">Head of Content. Led a full website redesign.</div><div class="date">Feb 2026 – Present</div><svg class="lane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg></div>
+        <div class="row" tabindex="0" data-name="The Knowledge Society"><div class="name">The Knowledge Society</div><div class="desc">Innovator in a global program for ambitious teens.</div><div class="date">Sep 2026 – Present</div><svg class="lane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg></div>
+        <div class="row" tabindex="0" data-name="Spirit of Math"><div class="name">Spirit of Math</div><div class="desc">Assistant Teacher for advanced math classes.</div><div class="date">Sep 2025 – Jun 2026</div><svg class="lane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg></div>
+      </div>
+      <p class="note">The preview card only appears with a mouse or trackpad, never on touch. <span class="ph">Placeholder · it shows an empty box until the Murmur screenshots are added</span></p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">06 — Statement<span class="tag ok">Approved</span></div>
+      <h2>Ink fills as you read</h2>
+      <p>One paragraph starts in pale ink and darkens word by word as it moves up the screen. Scroll this page to drive it. Used once, in About.</p>
+      <div class="spec">30% → 100% ink · tied to scroll</div>
+    </div>
+    <div class="stage plain">
+      <p class="fill" id="fill" data-split="words">I'm a Grade 10 student in Markham who builds with AI. I design mostly through AI agents: I prototype interfaces fast, test them, and iterate until they work.</p>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">07 — Stats<span class="tag ok">Approved</span></div>
+      <h2>Years tick up</h2>
+      <p>The cells rise together and the two years count up to their value once. The grade is a label, so it only fades.</p>
+      <div class="spec">count .8s · cells 60ms apart</div>
+    </div>
+    <div class="stage">
+      <div class="tray cols stats" data-demo="stats">
+        <div class="cell" style="--i:0"><div class="fig">Grade 10</div><div class="cap">Pierre Elliott Trudeau HS, Markham</div></div>
+        <div class="cell" style="--i:1"><div class="fig" data-count="2017">2017</div><div class="cap">Volunteering every week since</div></div>
+        <div class="cell" style="--i:2"><div class="fig" data-count="2026">2026</div><div class="cap">DECA Ontario Provincial Qualifier</div></div>
+      </div>
+      <button class="replay" type="button" data-replay="stats"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">08 — Navigation<span class="tag ok">Approved</span></div>
+      <h2>The bar goes translucent</h2>
+      <p>After about 48px of scroll the bar turns to 75% milk with a blur, gains a hairline and shrinks a little. Scroll inside the frame to see it.</p>
+      <div class="spec">78px → 62px · .4s · blur 14px</div>
+    </div>
+    <div class="stage plain" style="padding:0;border:0">
+      <div class="navstage" id="navstage" tabindex="0" aria-label="Scrollable navigation demo">
+        <div class="navslot"><div class="nav" id="nav">
+          <div class="brand">Aariz Nanji</div>
+          <div class="links">
+            <button class="btn btn-text" type="button">Murmur</button>
+            <button class="btn btn-text" type="button">Experience</button>
+            <button class="btn btn-text" type="button">About</button>
+          </div>
+          <button class="btn btn-primary" type="button">Contact</button>
+        </div></div>
+        <div class="navbody">
+          <div class="eyebrow">Featured project</div>
+          <h3>Murmur: AI Notetaker for Students</h3>
+          <p>Record a lecture on your iPhone, transcribe it on the device, and get structured notes. Plus a macOS companion for dictation and online classes.</p>
+          <ul>
+            <li>Records whole lectures with the screen locked. Start and stop from the Action Button, Control Center or the Live Activity.</li>
+            <li>Transcribes on the phone. No upload and no internet needed, so it works in a lecture hall with no signal.</li>
+            <li>Notes match the subject. Math gets results, worked examples and likely exam questions. History gets a timeline, causes and effects, and the people involved.</li>
+            <li>A Mark button pins moments like "this will be on the exam", with the quote around them.</li>
+            <li>Folders per course, search, and export to Google Drive.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">09 — Graphic<span class="tag ok">Approved</span></div>
+      <h2>Sound becomes notes</h2>
+      <p>A single line for the Murmur section. A lecture's waveform draws itself, calms down, and resolves into three tidy note lines.</p>
+      <div class="spec">draw 1.2s · note lines 120ms apart</div>
+    </div>
+    <div class="stage">
+      <div class="wavewrap" data-demo="wave">
+        <svg class="wave" id="wave" viewBox="0 0 720 200" role="img" aria-label="An audio waveform that settles into three lines of notes">
+          <path class="sig" id="sig" pathLength="1" d="M16 100 L452 100"/>
+          <line class="nl" style="--i:0" pathLength="1" x1="480" y1="70" x2="700" y2="70"/>
+          <line class="nl" style="--i:1" pathLength="1" x1="480" y1="100" x2="640" y2="100"/>
+          <line class="nl" style="--i:2" pathLength="1" x1="480" y1="130" x2="676" y2="130"/>
+        </svg>
+      </div>
+      <div class="wavecap"><span>lecture audio</span><span>structured notes</span></div>
+      <button class="replay" type="button" data-replay="wave"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">10 — Footer<span class="tag ok">Approved</span></div>
+      <h2>The name signs off</h2>
+      <p>The wordmark fills the footer and arrives once: the name fades up, then an accent underline draws beneath it. Ink fill was ruled out because the scroll-fill statement already uses that idea. The single flourish on the page.</p>
+      <div class="spec">E is chosen · A to D kept for reference</div>
+    </div>
+    <div class="stage">
+      <div class="seg wmpick" role="group" aria-label="Sign-off animation">
+        <span class="seg-label">Option</span>
+        <span class="seg-group" id="wm-pick">
+          <button type="button" data-v="a" aria-pressed="false">A · Letter rise</button>
+          <button type="button" data-v="b" aria-pressed="false">B · Ink fill</button>
+          <button type="button" data-v="c" aria-pressed="false">C · Soft wipe</button>
+          <button type="button" data-v="d" aria-pressed="false">D · Tracking</button>
+          <button type="button" data-v="e" aria-pressed="true">E · Underline · Chosen</button>
+        </span>
+      </div>
+      <p class="note" id="wm-desc" aria-live="polite"></p>
+      <div class="wmwrap" data-demo="wm" data-variant="e">
+        <div class="wm" data-split="letters" aria-label="Aariz Nanji">Aariz Nanji</div>
+        <div class="wmline" aria-hidden="true"></div>
+      </div>
+      <button class="replay" type="button" data-replay="wm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>
+    </div>
+  </section>
+
+  <!-- Left out -->
+  <section class="sec">
+    <div class="rail">
+      <div class="eyebrow">Left out on purpose</div>
+      <h2>What stays still</h2>
+      <p>Nothing here loops or moves on its own after it lands. These ideas were skipped to keep the page calm.</p>
+    </div>
+    <div class="stage plain">
+      <ul class="left">
+        <li>Animated dot canvas</li>
+        <li>Fake collaborator cursors</li>
+        <li>Custom cursor</li>
+        <li>Wheel smoothing</li>
+        <li>3D card tilt</li>
+        <li>Marquee</li>
+        <li>Auto-advancing carousel</li>
+        <li>Infinite loops</li>
+        <li>Pinned scroll stories</li>
+        <li>Nav that builds itself on load</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<div class="preview" id="preview" aria-hidden="true">
+  <div class="shot"><span class="ph">Placeholder · screenshot</span></div>
+  <div class="pname" id="preview-name">Murmur</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var btnFull = document.getElementById('motion-full');
+  var btnReduced = document.getElementById('motion-reduced');
+
+  function isReduced() { return root.getAttribute('data-motion') === 'reduced'; }
+  function setMotion(mode) {
+    root.setAttribute('data-motion', mode);
+    btnFull.setAttribute('aria-pressed', String(mode === 'full'));
+    btnReduced.setAttribute('aria-pressed', String(mode === 'reduced'));
+  }
+  setMotion(mq && mq.matches ? 'reduced' : 'full');
+  btnFull.addEventListener('click', function () { setMotion('full'); });
+  btnReduced.addEventListener('click', function () { setMotion('reduced'); });
+
+  // Split text into word or letter spans. Text stays readable to assistive tech.
+  var groups = document.querySelectorAll('[data-split]');
+  Array.prototype.forEach.call(groups, function (el) {
+    var mode = el.getAttribute('data-split');
+    var offset = parseInt(el.getAttribute('data-offset') || '0', 10);
+    var text = el.textContent;
+    el.textContent = '';
+    if (mode === 'letters') {
+      Array.prototype.forEach.call(text, function (ch, i) {
+        var s = document.createElement('span');
+        s.className = 'l';
+        s.setAttribute('aria-hidden', 'true');
+        s.style.setProperty('--i', i);
+        s.textContent = ch;
+        el.appendChild(s);
+      });
+    } else {
+      var words = text.trim().split(/\s+/);
+      words.forEach(function (word, i) {
+        var s = document.createElement('span');
+        s.className = 'w';
+        s.style.setProperty('--i', i + offset);
+        s.textContent = word;
+        el.appendChild(s);
+        if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+      });
+    }
+  });
+
+  // Waveform path: a seeded, slightly irregular line that tapers to flat.
+  (function buildWave() {
+    var seed = 20261202;
+    function rand() {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    var n = 46, x0 = 16, x1 = 430, mid = 100, pts = [[x0, mid]];
+    for (var i = 1; i < n; i++) {
+      var p = i / n;
+      var env = Math.pow(Math.sin(Math.PI * Math.pow(p, 0.8)), 1.1) * (1 - p * 0.35);
+      var amp = 72 * env * (0.45 + 0.55 * rand());
+      var x = x0 + (x1 - x0) * p + (rand() - 0.5) * 2;
+      pts.push([x, mid + (i % 2 ? -1 : 1) * amp]);
+    }
+    pts.push([x1, mid]);
+    var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var j = 1; j < pts.length - 1; j++) {
+      var mx = (pts[j][0] + pts[j + 1][0]) / 2, my = (pts[j][1] + pts[j + 1][1]) / 2;
+      d += ' Q' + pts[j][0].toFixed(1) + ' ' + pts[j][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
+    }
+    d += ' L452 100';
+    document.getElementById('sig').setAttribute('d', d);
+  })();
+
+  // Count-up for stat years.
+  function countUp(el) {
+    var end = parseInt(el.getAttribute('data-count'), 10);
+    if (isReduced()) { el.textContent = String(end); return; }
+    var start = end - 36, dur = 800, t0 = null;
+    function frame(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / dur);
+      var e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      el.textContent = String(Math.round(start + (end - start) * e));
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Play / replay. The resting state is the finished state; .play runs the entrance.
+  function play(el) {
+    el.classList.remove('play');
+    void el.offsetWidth;
+    el.classList.add('play');
+    if (el.getAttribute('data-demo') === 'stats') {
+      Array.prototype.forEach.call(el.querySelectorAll('[data-count]'), countUp);
+    }
+  }
+  var demos = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-demo]'), function (el) {
+    demos[el.getAttribute('data-demo')] = el;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-replay]'), function (b) {
+    b.addEventListener('click', function () {
+      var el = demos[b.getAttribute('data-replay')];
+      if (el) play(el);
+    });
+  });
+
+  // Each demo plays once, the first time it is properly on screen.
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { play(en.target); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.4 });
+    Object.keys(demos).forEach(function (k) { io.observe(demos[k]); });
+  } else {
+    play(demos.hero);
+  }
+
+  // 10 Sign-off options.
+  var wmDesc = {
+    a: 'A · Letters rise from behind a clip, one after another. 1.1s, 45ms apart.',
+    b: 'B · Letters start in pale ink and fill to full ink from left to right. Nothing moves.',
+    c: 'C · The whole name is uncovered from the left in one pass and settles 8px into place.',
+    d: 'D · The name fades in while its letters ease from slightly loose to their normal spacing.',
+    e: 'E · Chosen. The name fades up, then one accent hairline draws beneath it, like the link underline.'
+  };
+  var wmPick = document.getElementById('wm-pick');
+  var wmDescEl = document.getElementById('wm-desc');
+  function setWm(v, run) {
+    demos.wm.setAttribute('data-variant', v);
+    Array.prototype.forEach.call(wmPick.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v));
+    });
+    wmDescEl.textContent = wmDesc[v];
+    if (run) play(demos.wm);
+  }
+  wmPick.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-v]') : null;
+    if (b) setWm(b.getAttribute('data-v'), true);
+  });
+  setWm('e', false);
+
+  // 06 Scroll-fill statement.
+  var fill = document.getElementById('fill');
+  var fillWords = fill.querySelectorAll('.w');
+  var ticking = false;
+  function updateFill() {
+    ticking = false;
+    var r = fill.getBoundingClientRect();
+    var vh = window.innerHeight || root.clientHeight;
+    var p = (vh * 0.9 - r.top) / (vh * 0.5 + r.height * 0.5);
+    p = Math.max(0, Math.min(1, p));
+    var on = Math.round(p * fillWords.length);
+    for (var i = 0; i < fillWords.length; i++) fillWords[i].classList.toggle('on', i < on);
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(updateFill); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  updateFill();
+
+  // 08 Nav state inside its own scroller.
+  var navstage = document.getElementById('navstage');
+  var nav = document.getElementById('nav');
+  var navOn = false, navTick = false;
+  function updateNav() {
+    navTick = false;
+    var y = navstage.scrollTop;
+    // Hysteresis: condense past 48px, expand only once back under 24px.
+    if (!navOn && y > 48) { navOn = true; nav.classList.add('scrolled'); }
+    else if (navOn && y < 24) { navOn = false; nav.classList.remove('scrolled'); }
+  }
+  navstage.addEventListener('scroll', function () {
+    if (!navTick) { navTick = true; requestAnimationFrame(updateNav); }
+  }, { passive: true });
+
+  // 05 Optional cursor-following preview. The loop runs only while it is catching up.
+  var work = document.getElementById('work');
+  var toggle = document.getElementById('preview-toggle');
+  var preview = document.getElementById('preview');
+  var previewName = document.getElementById('preview-name');
+  var finePointer = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+  var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, placed = false;
+  function step() {
+    var k = isReduced() ? 1 : 0.18;
+    cx += (tx - cx) * k; cy += (ty - cy) * k;
+    preview.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+    if (Math.abs(tx - cx) > 0.5 || Math.abs(ty - cy) > 0.5) { raf = requestAnimationFrame(step); } else { raf = 0; }
+  }
+  function hidePreview() { preview.classList.remove('on'); placed = false; }
+  work.addEventListener('pointermove', function (e) {
+    if (!toggle.checked || e.pointerType !== 'mouse' || !finePointer || !finePointer.matches) { hidePreview(); return; }
+    var row = e.target.closest ? e.target.closest('.row') : null;
+    if (!row) { hidePreview(); return; }
+    previewName.textContent = row.getAttribute('data-name');
+    var w = 240, h = 200;
+    tx = Math.min(e.clientX + 20, window.innerWidth - w - 12);
+    ty = Math.min(e.clientY + 20, window.innerHeight - h - 12);
+    if (!placed) { cx = tx; cy = ty; placed = true; preview.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; }
+    preview.classList.add('on');
+    if (!raf) raf = requestAnimationFrame(step);
+  });
+  work.addEventListener('pointerleave', hidePreview);
+  toggle.addEventListener('change', function () { if (!toggle.checked) hidePreview(); });
+  window.addEventListener('scroll', hidePreview, { passive: true });
+})();
+</script>
+</body>
+</html>

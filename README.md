@@ -1,0 +1,52 @@
+# aariznanji.xyz
+
+Personal site. Plain static files, no build step. Pushes to `main` deploy to
+production on Vercel (project `aariznanji-xyz`).
+
+The site itself is not built yet, so `/` has no page and returns 404.
+
+## /preview (temporary)
+
+A private section for looking at work in progress from any device.
+
+| Path | What it is |
+|---|---|
+| `/preview/` | Hub with links to the two pages below |
+| `/preview/designs/` | Viewer for artboards exported from the Paper file |
+| `/preview/motion/` | The motion lab: the ten approved motions |
+
+To update the designs, export the artboards from Paper as PNG and save them as
+`preview/designs/img/desktop.png`, `mobile.png` and `motion-notes.png`. A tab
+with no image shows "Designs are being updated".
+
+### How it is protected
+
+- `middleware.js` asks for a username and password (HTTP Basic Auth) on every
+  path under `/preview`. The username is `aariz`. The password is the
+  `PREVIEW_PASSWORD` environment variable on the Vercel project; it is not in
+  this repo. If the variable is missing, `/preview` returns 503 instead of
+  opening up.
+- `vercel.json` adds `X-Robots-Tag: noindex` and `Cache-Control: no-store` to
+  everything under `/preview`, and `robots.txt` disallows it.
+
+To change the password: `vercel env rm PREVIEW_PASSWORD production`, then
+`vercel env add PREVIEW_PASSWORD production`, then redeploy.
+
+### Delete before launch
+
+Remove all of these together:
+
+1. the `preview/` folder
+2. `middleware.js`
+3. the two `/preview` entries in `vercel.json`
+4. the `Disallow: /preview/` line in `robots.txt`
+5. the `PREVIEW_PASSWORD` environment variable on Vercel
+
+## Preview locally
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/preview/. The password gate only runs on
+Vercel, not on the local server.
