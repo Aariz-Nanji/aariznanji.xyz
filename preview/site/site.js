@@ -362,6 +362,503 @@ var MOTION = {
     updateFill();
   }
 
+  /* ---- Live demos: the phone and the Mac window.
+     Each screen is a screenshot with real buttons laid over the controls drawn
+     on it. Boxes are [x, y, width, height] in the screenshot's own points
+     (393 x 852 for the phone, 1280 x 800 for the Mac), so they scale with it.
+     Only controls that have a screen to go to get a button.
+     Add ?debug to the address to see the boxes. ---- */
+  var VERB = fineMq && fineMq.matches ? 'Click' : 'Tap';
+  var DEMO_DEBUG = /[?&]debug\b/.test(location.search);
+  var BACK = [19, 66, 56, 56];
+
+  var PHONE = {
+    w: 393, h: 852, iw: 786, ih: 1704, start: 'library',
+    screens: {
+      library: {
+        src: 'assets/demo-library.webp', depth: 0, name: 'Library', hint: '{v} Record.',
+        alt: 'Murmur on iPhone: the lecture library, with lecture cards and a Record button',
+        hots: [
+          { to: 'recording', label: 'Record', box: [238, 748, 138, 64], lead: true },
+          { to: 'search', label: 'Search', box: [258, 74, 56, 56] },
+          { to: 'settings', label: 'Settings', box: [320, 74, 56, 56] },
+          { to: 'processing', label: 'Open Thermodynamics 4, Entropy: notes still being written', box: [21, 225, 352, 155] },
+          { to: 'note', label: 'Open Eigenvalues and eigenvectors', box: [21, 393, 170, 167] }
+        ]
+      },
+      recording: {
+        src: 'assets/demo-recording.webp', depth: 1, name: 'Recording', hint: '{v} Mark to pin a moment, then Stop.',
+        alt: 'Murmur on iPhone: recording a lecture, with a running timer, a waveform, marked moments, and Pause, Mark and Stop buttons',
+        hots: [
+          { action: 'mark', label: 'Mark this moment', box: [150, 651, 94, 122], lead: true },
+          { to: 'processing', label: 'Stop recording', box: [297, 668, 66, 86] }
+        ]
+      },
+      processing: {
+        src: 'assets/demo-processing.webp', depth: 2, name: 'After you stop', hint: 'The notes are being written. {v} the back arrow.',
+        alt: 'Murmur on iPhone: a lecture that is saved, transcribed and uploaded, with its notes being written',
+        hots: [
+          { to: 'library', label: 'Back to the library', box: BACK, lead: true }
+        ]
+      },
+      note: {
+        src: 'assets/demo-note.webp', depth: 1, name: 'Lecture note', hint: '{v} Transcript.',
+        alt: 'Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results',
+        hots: [
+          { to: 'library', label: 'Back to the library', box: BACK },
+          { to: 'transcript', label: 'Transcript', box: [141, 258, 113, 48], lead: true }
+        ]
+      },
+      transcript: {
+        src: 'assets/demo-transcript.webp', depth: 1, name: 'Transcript', hint: '{v} Notes, or the back arrow.',
+        alt: 'Murmur on iPhone: the transcript of a lecture, with a marked passage',
+        hots: [
+          { to: 'library', label: 'Back to the library', box: BACK },
+          { to: 'note', label: 'Notes', box: [21, 258, 112, 48], lead: true }
+        ]
+      },
+      search: {
+        src: 'assets/demo-search.webp', depth: 1, name: 'Search', hint: '{v} the search field.',
+        alt: 'Murmur on iPhone: search, with recent searches and folders',
+        hots: [
+          { to: 'results', label: 'Search for eigen', box: [22, 74, 284, 56], lead: true },
+          { to: 'library', label: 'Cancel search', box: [310, 80, 70, 44] },
+          { to: 'results', ghost: true, box: [0, 553, 393, 232] }
+        ]
+      },
+      results: {
+        src: 'assets/demo-search-results.webp', depth: 2, name: 'Search results', hint: '{v} a result.',
+        alt: 'Murmur on iPhone: live search results for eigen, in lecture titles, notes and transcripts',
+        hots: [
+          { to: 'search', label: 'Clear the search', box: [254, 84, 36, 36] },
+          { to: 'library', label: 'Cancel search', box: [310, 80, 70, 44] },
+          { to: 'note', label: 'Open Eigenvalues and eigenvectors', box: [22, 170, 351, 88] },
+          { to: 'match', label: 'Open the match in the notes', box: [22, 302, 351, 80], lead: true }
+        ]
+      },
+      match: {
+        src: 'assets/demo-search-match.webp', depth: 3, name: 'A match in the notes', hint: '{v} Done.',
+        alt: 'Murmur on iPhone: a lecture note opened at a search match, with the matching result outlined',
+        hots: [
+          { to: 'results', label: 'Back to the search results', box: BACK },
+          { to: 'note', label: 'Done', box: [296, 199, 76, 50], lead: true }
+        ]
+      },
+      settings: {
+        src: 'assets/demo-settings.webp', depth: 1, name: 'Settings', hint: '{v} Folders.',
+        alt: 'Murmur on iPhone: settings for privacy, recording, the library and this iPhone',
+        hots: [
+          { to: 'library', label: 'Back to Lectures', box: [19, 68, 134, 56] },
+          { to: 'folders', label: 'Folders', box: [22, 534, 351, 54], lead: true }
+        ]
+      },
+      folders: {
+        src: 'assets/demo-folders.webp', depth: 2, name: 'Folders', hint: '{v} Settings to go back.',
+        alt: 'Murmur on iPhone: folders, each with a subject that shapes its notes',
+        hots: [
+          { to: 'settings', label: 'Back to Settings', box: [19, 68, 130, 56], lead: true }
+        ]
+      }
+    }
+  };
+
+  var MAC = {
+    w: 1280, h: 800, iw: 1600, ih: 1000, start: 'library',
+    screens: {
+      library: {
+        src: 'assets/mac-library.webp', srcDark: 'assets/mac-library-dark.webp', depth: 0, name: 'Library on Mac', hint: '{v} Integration by parts.',
+        alt: 'Murmur on Mac: the lecture library, with folders in a sidebar and a grid of lecture cards',
+        hots: [
+          { to: 'note', label: 'Open Integration by parts', box: [264, 270, 241, 124], lead: true },
+          { to: 'note', label: 'Calculus folder', box: [13, 222, 208, 34] }
+        ]
+      },
+      note: {
+        src: 'assets/mac-note.webp', srcDark: 'assets/mac-note-dark.webp', depth: 1, name: 'Lecture note on Mac', hint: '{v} All lectures to go back.',
+        alt: 'Murmur on Mac: a lecture note with folders in a sidebar and a summary, outline and results',
+        hots: [
+          { to: 'library', label: 'All lectures', box: [13, 102, 208, 35], lead: true }
+        ]
+      }
+    }
+  };
+
+  function sessionFlag(key, set) {
+    try {
+      if (set) sessionStorage.setItem(key, '1');
+      return sessionStorage.getItem(key) === '1';
+    } catch (e) { return false; }
+  }
+
+  function makeDemo(el, cfg, capEl, opts) {
+    opts = opts || {};
+    var wrap = document.createElement('div');
+    wrap.className = 'demo-screens';
+    var nodes = {};
+    var current = cfg.start;
+    var api = { el: el, used: false };
+    var capName = capEl ? capEl.querySelector('.demo-cap-name') : null;
+    var capHint = capEl ? capEl.querySelector('.demo-cap-hint') : null;
+
+    function srcFor(id) {
+      var sc = cfg.screens[id];
+      return currentTheme() === 'dark' && sc.srcDark ? sc.srcDark : sc.src;
+    }
+    function pct(n, of) { return (n / of * 100).toFixed(3) + '%'; }
+    function build(id) {
+      if (nodes[id]) return nodes[id];
+      var sc = cfg.screens[id];
+      var d = document.createElement('div');
+      d.className = 'demo-screen';
+      d.setAttribute('data-screen', id);
+      var img = null;
+      var first = id === cfg.start ? el.querySelector('.demo-first') : null;
+      if (first) {
+        // The picture in the markup becomes the first screen. Its dark source
+        // is dropped: from here the image follows the theme on the page.
+        img = first.tagName === 'IMG' ? first : first.querySelector('img');
+        each(first.querySelectorAll('source'), function (s) { s.parentNode.removeChild(s); });
+        first.classList.remove('demo-first');
+        d.appendChild(first);
+        if (img.getAttribute('src') !== srcFor(id)) img.src = srcFor(id);
+      } else {
+        img = document.createElement('img');
+        img.alt = sc.alt;
+        img.decoding = 'async';
+        img.width = cfg.iw;
+        img.height = cfg.ih;
+        img.src = srcFor(id);
+        d.appendChild(img);
+      }
+      sc.hots.forEach(function (h) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hot' + (h.lead ? ' hot--lead' : '') + (h.ghost ? ' hot--ghost' : '');
+        b.style.left = pct(h.box[0], cfg.w);
+        b.style.top = pct(h.box[1], cfg.h);
+        b.style.width = pct(h.box[2], cfg.w);
+        b.style.height = pct(h.box[3], cfg.h);
+        if (h.ghost) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
+        else b.setAttribute('aria-label', h.label);
+        b.addEventListener('click', function () { act(h); });
+        d.appendChild(b);
+      });
+      if (opts.extra && opts.extra[id]) opts.extra[id](d);
+      d.setAttribute('inert', '');
+      wrap.appendChild(d);
+      nodes[id] = { el: d, img: img };
+      return nodes[id];
+    }
+    function preload(id) {
+      cfg.screens[id].hots.forEach(function (h) { if (h.to) build(h.to); });
+    }
+    function caption(hint) {
+      var sc = cfg.screens[current];
+      if (capName) capName.textContent = sc.name;
+      if (capHint) capHint.textContent = (hint || sc.hint).replace('{v}', VERB);
+    }
+    function focusLead() {
+      var n = nodes[current];
+      var b = n.el.querySelector('.hot--lead') || n.el.querySelector('.hot');
+      if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+    }
+    function go(id) {
+      if (id === current || !cfg.screens[id]) return;
+      var keepFocus = el.contains(document.activeElement);
+      var from = nodes[current];
+      var to = build(id);
+      var prev = current;
+      var dFrom = cfg.screens[prev].depth, dTo = cfg.screens[id].depth;
+      to.el.classList.remove('from-next', 'from-prev');
+      if (dTo > dFrom) to.el.classList.add('from-next');
+      else if (dTo < dFrom) to.el.classList.add('from-prev');
+      void to.el.offsetWidth;
+      from.el.classList.remove('is-on', 'cue', 'from-next', 'from-prev');
+      to.el.classList.add('is-on', 'cue');
+      from.el.setAttribute('inert', '');
+      to.el.removeAttribute('inert');
+      current = id;
+      caption();
+      if (opts.onShow) opts.onShow(id, prev);
+      if (keepFocus) focusLead();
+      setTimeout(function () { preload(id); }, 200);
+    }
+    function touch() {
+      if (api.used) return;
+      api.used = true;
+      if (opts.onUse) opts.onUse();
+    }
+    function act(h) {
+      touch();
+      if (h.action && opts.actions && opts.actions[h.action]) opts.actions[h.action](api);
+      if (h.to) go(h.to);
+    }
+    api.go = go;
+    api.caption = caption;
+    api.current = function () { return current; };
+    api.restart = function () {
+      var had = el.contains(document.activeElement) || (opts.restartBtn && document.activeElement === opts.restartBtn);
+      if (opts.onRestart) opts.onRestart();
+      if (current !== cfg.start) go(cfg.start); else caption();
+      if (had) focusLead();
+    };
+    api.cue = function () {
+      var n = nodes[current].el;
+      n.classList.remove('cue');
+      void n.offsetWidth;
+      n.classList.add('cue');
+    };
+    api.warm = function () { preload(current); };
+
+    var firstNode = build(cfg.start).el;
+    firstNode.classList.add('is-on');
+    firstNode.removeAttribute('inert');
+    el.appendChild(wrap);
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', opts.label || 'Interactive demo');
+    if (DEMO_DEBUG) el.classList.add('demo-debug');
+    caption();
+    // Live only from here on, so the first caption is not read out on load.
+    if (capEl) { capEl.setAttribute('aria-live', 'polite'); capEl.setAttribute('aria-atomic', 'true'); }
+
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && current !== cfg.start) { e.preventDefault(); api.restart(); focusLead(); }
+    });
+    if (opts.restartBtn) {
+      opts.restartBtn.addEventListener('click', function () {
+        api.restart();
+        focusLead();
+      });
+    }
+    // Screens with a light and a dark version follow the theme, in place.
+    themeListeners.push(function () {
+      Object.keys(nodes).forEach(function (id) {
+        var want = srcFor(id);
+        if (nodes[id].img.getAttribute('src') !== want) nodes[id].img.src = want;
+      });
+    });
+    return api;
+  }
+
+  var phoneEl = document.getElementById('phone-demo');
+  var phone = null;
+  if (phoneEl) {
+    /* Recording: a timer that runs on from the screenshot's 23:14, and marks
+       that are added when Mark is pressed. Both are drawn over the screenshot
+       in the app's own typeface, loaded only once the demo is near. */
+    var REC_START = 23 * 60 + 14;
+    var REC_MARKS = ['12:03', '21:48'];
+    var MAX_MARKS = 6;
+    var recSecs = REC_START;
+    var recMarks = REC_MARKS.slice();
+    var recTimer = 0;
+    var recEl = null, recTime = null, recCount = null, recList = null;
+    var clock = function (s) {
+      var m = Math.floor(s / 60), r = s % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    };
+    var MARK_ICON = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 0h8a1.5 1.5 0 0 1 1.5 1.5V14L6 10.6.5 14V1.5A1.5 1.5 0 0 1 2 0z" fill="currentColor"/></svg>';
+    var drawRec = function (fresh) {
+      if (!recEl) return;
+      recTime.textContent = clock(recSecs);
+      recCount.textContent = recMarks.length + (recMarks.length === 1 ? ' mark' : ' marks');
+      recList.innerHTML = '';
+      recMarks.forEach(function (t, i) {
+        var chip = document.createElement('span');
+        chip.className = 'rec-mark' + (fresh && i === recMarks.length - 1 ? ' is-new' : '');
+        chip.innerHTML = MARK_ICON;
+        chip.appendChild(document.createTextNode(t));
+        recList.appendChild(chip);
+      });
+    };
+    var recReset = function () {
+      recSecs = REC_START;
+      recMarks = REC_MARKS.slice();
+      drawRec(false);
+    };
+    var recStop = function () { clearInterval(recTimer); recTimer = 0; };
+    var recFontAsked = false;
+    var recFont = function () {
+      if (recFontAsked) return;
+      recFontAsked = true;
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500&display=swap&text=0123456789%3A%20marks';
+      document.head.appendChild(link);
+      var ready = function () { if (recEl) recEl.classList.add('is-ready'); };
+      var fallback = setTimeout(ready, 2500);
+      link.addEventListener('load', function () {
+        if (document.fonts && document.fonts.load) {
+          Promise.all([document.fonts.load('400 40px "Google Sans Flex"', '23:14'), document.fonts.load('500 16px "Google Sans Flex"', '12:03')])
+            .then(function () { clearTimeout(fallback); ready(); }, function () {});
+        }
+      });
+    };
+    var sideRight = document.querySelector('#side-right source[data-theme-src="dark"]');
+    var sideLeftImg = document.querySelector('#side-left img');
+    var syncSides = function () {
+      // In the dark theme the phone on the right would repeat the live one
+      // when the note is open, so it shows the library then.
+      if (sideRight && phone) {
+        var want = phone.current() === 'note' ? 'assets/murmur-library-dark.png' : 'assets/murmur-notes-dark.png';
+        if (sideRight.getAttribute('srcset') !== want) sideRight.setAttribute('srcset', want);
+      }
+      if (sideLeftImg) sideLeftImg.alt = sideLeftImg.getAttribute(currentTheme() === 'dark' ? 'data-alt-dark' : 'data-alt-light');
+    };
+
+    var restartBtn = document.getElementById('phone-restart');
+    var hint = document.createElement('div');
+    hint.className = 'demo-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = 'Try me. ' + VERB + ' Record.';
+    var hintOn = false, hintTimer = 0;
+    var hideHint = function () {
+      if (!hintOn) return;
+      hintOn = false;
+      clearTimeout(hintTimer);
+      hint.classList.remove('on');
+    };
+
+    phone = makeDemo(phoneEl, PHONE, document.getElementById('phone-cap'), {
+      label: 'Murmur on iPhone, an interactive demo',
+      restartBtn: restartBtn,
+      extra: {
+        recording: function (d) {
+          recEl = document.createElement('div');
+          recEl.className = 'rec';
+          recEl.setAttribute('aria-hidden', 'true');
+          recTime = document.createElement('div'); recTime.className = 'rec-timer';
+          recCount = document.createElement('div'); recCount.className = 'rec-count';
+          recList = document.createElement('div'); recList.className = 'rec-marks';
+          recEl.appendChild(recTime); recEl.appendChild(recCount); recEl.appendChild(recList);
+          d.insertBefore(recEl, d.querySelector('.hot'));
+          drawRec(false);
+          recFont();
+        }
+      },
+      actions: {
+        mark: function (demo) {
+          if (recMarks.length >= MAX_MARKS) { demo.caption('Six marks is the limit here. {v} Stop.'); return; }
+          recMarks.push(clock(recSecs));
+          drawRec(true);
+          demo.caption('Marked at ' + clock(recSecs) + '. {v} Stop when done.');
+        }
+      },
+      onShow: function (id, prev) {
+        if (id === 'recording') {
+          if (prev === 'library') recReset();
+          recStop();
+          recTimer = setInterval(function () { recSecs += 1; if (recTime) recTime.textContent = clock(recSecs); }, 1000);
+        } else {
+          recStop();
+        }
+        syncSides();
+      },
+      onRestart: function () { recStop(); recReset(); },
+      onUse: function () {
+        sessionFlag('demo-used', true);
+        if (restartBtn) restartBtn.hidden = false;
+        hideHint();
+      }
+    });
+    phoneEl.appendChild(hint);
+    themeListeners.push(syncSides);
+    syncSides();
+
+    /* Load the next screens and play the first cue once the phone is near. */
+    var hold = document.getElementById('demo');
+    var pin = hold ? hold.querySelector('.demo-pin') : null;
+    if ('IntersectionObserver' in window) {
+      var warmIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          warmIo.disconnect();
+          phone.warm();
+          recFont();
+        });
+      }, { rootMargin: '400px 0px' });
+      warmIo.observe(phoneEl);
+      var cueIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          cueIo.disconnect();
+          if (!phone.used) phone.cue();
+        });
+      }, { threshold: 0.75 });
+      cueIo.observe(phoneEl);
+    } else {
+      phone.warm();
+    }
+
+    /* The nudge. If the reader scrolls on past the phone without having tried
+       it, a small label points at Record: once per visit, gone after a few
+       seconds, on any use of the demo, or when the phone leaves the screen. */
+    var NUDGE = { ready: 0.3, heldShare: 0.6, freeShare: 0.28, stay: 7000 };
+    var nudged = sessionFlag('demo-nudged') || sessionFlag('demo-used');
+    var readyY = null, lastY = window.pageYOffset || 0, nudgeTick = false;
+    var showHint = function () {
+      nudged = true;
+      sessionFlag('demo-nudged', true);
+      hintOn = true;
+      hint.classList.add('on');
+      phone.cue();
+      hintTimer = setTimeout(hideHint, NUDGE.stay);
+    };
+    var checkNudge = function () {
+      nudgeTick = false;
+      var y = window.pageYOffset || root.scrollTop || 0;
+      var down = y > lastY;
+      lastY = y;
+      var h = window.innerHeight || root.clientHeight;
+      var r = phoneEl.getBoundingClientRect();
+      var navH = nav ? nav.offsetHeight : 64;
+      if (hintOn) {
+        if (r.bottom < navH + 40 || r.top > h - 40) hideHint();
+        return;
+      }
+      if (nudged || phone.used || phone.current() !== 'library') return;
+      if (r.bottom <= 0 || r.top >= h) { if (r.top >= h) readyY = null; return; }
+      var record = r.top + r.height * 0.92;      // where the Record button sits
+      var past = false;
+      if (pin && window.getComputedStyle(pin).position === 'sticky') {
+        // Held: most of the hold has been scrolled through.
+        var room = hold.offsetHeight - pin.offsetHeight;
+        var stuckAt = parseFloat(window.getComputedStyle(pin).top) || 0;
+        past = room > 0 && (stuckAt - hold.getBoundingClientRect().top) / room >= NUDGE.heldShare;
+      } else {
+        // Not held: the phone came into view and the reader kept going.
+        if (readyY === null) { if (r.top < h * NUDGE.ready) readyY = y; return; }
+        past = y - readyY >= h * NUDGE.freeShare;
+      }
+      if (down && past && record > navH + 48 && record < h - 12) showHint();
+    };
+    window.addEventListener('scroll', function () {
+      if ((nudged && !hintOn) || nudgeTick) return;
+      nudgeTick = true;
+      requestAnimationFrame(checkNudge);
+    }, { passive: true });
+  }
+
+  if (DEMO_DEBUG) window.__demo = { PHONE: PHONE, MAC: MAC, phone: phone };
+
+  var macEl = document.getElementById('mac-demo');
+  if (macEl) {
+    var mac = makeDemo(macEl, MAC, document.getElementById('mac-cap'), { label: 'Murmur on Mac, an interactive demo' });
+    if ('IntersectionObserver' in window) {
+      var macIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          macIo.disconnect();
+          mac.warm();
+          mac.cue();
+        });
+      }, { threshold: 0.5 });
+      macIo.observe(macEl);
+    } else {
+      mac.warm();
+    }
+  }
+
   /* ---- Cursor-following preview on Murmur rows that have a real screen.
      Mouse with a fine pointer only; the loop runs only while catching up. ---- */
   var features = document.getElementById('features');

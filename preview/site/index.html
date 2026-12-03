@@ -136,18 +136,26 @@
       </dl>
     </div>
 
-    <div class="phones" data-reveal-group>
-      <figure class="phone phone--side">
-        <picture><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/murmur-library-dark.png" width="781" height="1693"><img src="assets/murmur-library.png" width="781" height="1694" loading="lazy" decoding="async" alt="Murmur on iPhone: the lecture library, a list of lecture cards with a Record button"></picture>
-      </figure>
-      <div class="phone-clip">
-        <figure class="phone phone--main">
-          <img src="assets/murmur-recording.png" width="781" height="1694" loading="lazy" decoding="async" alt="Murmur on iPhone: recording a lecture, with a timer, a waveform, three marked moments and the Mark button">
-        </figure>
+    <div class="demo-hold" id="demo">
+      <div class="demo-pin">
+        <div class="phones" data-reveal-group>
+          <figure class="phone phone--side" id="side-left">
+            <picture><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/murmur-lock.webp" width="786" height="1704"><img src="assets/murmur-library.png" width="781" height="1694" loading="lazy" decoding="async" data-alt-light="Murmur on iPhone: the lecture library, a list of lecture cards with a Record button" data-alt-dark="Murmur on the iPhone Lock Screen: a recording in progress with a Mark button" alt="Murmur on iPhone. In the light theme, the lecture library; in the dark theme, the Lock Screen while a recording runs."></picture>
+          </figure>
+          <div class="phone-clip">
+            <div class="phone phone--main demo" id="phone-demo">
+              <img class="demo-first" src="assets/demo-library.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on iPhone: the lecture library, with lecture cards and a Record button">
+            </div>
+          </div>
+          <figure class="phone phone--side" id="side-right">
+            <picture><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/murmur-notes-dark.png" width="781" height="1693"><img src="assets/murmur-notes.png" width="781" height="1694" loading="lazy" decoding="async" alt="Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results"></picture>
+          </figure>
+        </div>
+        <div class="demo-bar">
+          <p class="demo-cap" id="phone-cap"><span class="demo-cap-name">Library</span> <span class="demo-cap-hint">Tap Record.</span></p>
+          <button class="demo-restart" id="phone-restart" type="button" hidden><span class="u">Restart</span></button>
+        </div>
       </div>
-      <figure class="phone phone--side">
-        <picture><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/murmur-notes-dark.png" width="781" height="1693"><img src="assets/murmur-notes.png" width="781" height="1694" loading="lazy" decoding="async" alt="Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results"></picture>
-      </figure>
     </div>
 
     <div class="split">
@@ -166,9 +174,14 @@
     </div>
 
     <div class="mac">
-      <figure class="mac-shot" data-reveal>
-        <picture><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/murmur-mac-notes-dark.png" width="1600" height="1000"><img src="assets/murmur-mac-notes.png" width="1600" height="1000" loading="lazy" decoding="async" alt="Murmur on Mac: a lecture note with folders in a sidebar and a summary, outline and results"></picture>
-      </figure>
+      <div class="mac-demo" data-reveal>
+        <div class="mac-shot demo" id="mac-demo">
+          <picture class="demo-first"><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/mac-library-dark.webp" width="1600" height="1000"><img src="assets/mac-library.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Murmur on Mac: the lecture library, with folders in a sidebar and a grid of lecture cards"></picture>
+        </div>
+        <div class="demo-bar">
+          <p class="demo-cap" id="mac-cap"><span class="demo-cap-name">Library on Mac</span> <span class="demo-cap-hint">Click Integration by parts.</span></p>
+        </div>
+      </div>
       <div class="mac-copy" data-reveal>
         <div class="mac-intro">
           <h3 class="h-section">Mac companion</h3>

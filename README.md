@@ -57,3 +57,4 @@ Vercel, not on the local server.
 - `index.html`, `site.css`, `site.js`, `assets/`. No build step, no libraries.
 - Content comes from the personal-website brief and the v3 Paper artboards; tokens in `site.css` use the Paper file's names.
 - Booking link: set `BOOKING_URL` at the top of `site.js`. The "Book a call" button stays hidden while it is empty.
+- Murmur demos: the centre phone and the Mac window are clickable prototypes. Each screen is a screenshot exported from the "Murmur — Redesign" Paper file (`assets/demo-*.webp`, `assets/mac-*.webp`) with real buttons laid over the controls drawn on it. The screens, where each button goes and its box live in `PHONE` and `MAC` in `site.js`. Add `?debug` to the address to see the boxes. The pause on scroll is plain `position: sticky` in `site.css` (`.demo-hold`, `.demo-pin`); the one-time "Try me" label is `NUDGE` in `site.js`.

@@ -21,6 +21,17 @@
   --color-chalk-36: #F4F2EC5C;
   --color-pigment-periwinkle-light: #9DBDF8;
 
+  /* Murmur's own colours, for what site.js draws over its screenshots. */
+  --color-murmur-teal: #8FCDBF;
+  --color-murmur-ink: #1A1A1A;
+  --color-murmur-ground: #252525;
+  --color-murmur-white: #FFFFFF;
+  --color-hot-hover: rgba(255, 255, 255, .09);
+  --color-hot-press: rgba(255, 255, 255, .16);
+  --color-hot-halo: rgba(22, 21, 20, .7);
+  --color-debug: #FF3B6B;
+  --color-debug-fill: rgba(255, 59, 107, .22);
+
   /* Semantic tokens. Everything below :root reads these, never a raw colour,
      so the dark theme is the one block of overrides further down. */
   color-scheme: light;
@@ -528,8 +539,14 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .wave { flex: 0 0 400px; gap: 12px; padding-top: 4px; }
 }
 
-/* Phones: one clipped stage on wide screens; recording on its own stage on phones. */
-.phones { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 12px; }
+/* Phones. The centre phone is a live demo (site.js); the two beside it are
+   still screenshots, shown only when there is room for three. */
+.phones {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-stroke-strong);
+}
 .phone {
   overflow: hidden;
   border: 1px solid var(--color-stroke-frame);
@@ -539,36 +556,206 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 }
 .phone picture, .mac-shot picture { display: block; width: 100%; height: 100%; }
 .phone img { width: 100%; height: 100%; object-fit: cover; }
-.phone-clip {
-  grid-column: 1 / -1;
-  order: -1;
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-  border-bottom: 1px solid var(--color-stroke-strong);
-}
-.phone--main { width: min(66%, 300px); margin-bottom: -17%; border-radius: 14.8% / 6.8%; }
+.phone-clip { display: contents; }
+.phone--side { display: none; }
+.phone--main { width: min(80%, 320px); border-radius: 14.8% / 6.8%; }
 
 @media (min-width: 768px) {
-  .phones {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 5.13%;
-    aspect-ratio: 1248 / 620;
-    overflow: hidden;
-    border-bottom: 1px solid var(--color-stroke-strong);
-  }
-  .phone-clip { display: contents; }
-  .phone--side { flex: 0 0 22.44%; margin-top: 4.49%; border-radius: 14.3% / 6.6%; }
-  .phone--main {
-    flex: 0 0 25%;
-    width: auto;
-    margin-bottom: 0;
-    border-radius: 14.1% / 6.5%;
-    box-shadow: var(--shadow-phone);
-  }
+  /* From here the phone is sized by the window's height, so the whole screen
+     and its caption fit under the nav while the stage is held. */
+  .demo-hold { --ph: clamp(430px, calc(100svh - 214px), 620px); --block-h: calc(var(--ph) + 86px); }
+  .phones { align-items: flex-start; gap: 5.13%; height: calc(var(--ph) + 24px); padding-bottom: 0; overflow: hidden; }
+  .phone--main { flex: 0 0 auto; width: auto; height: var(--ph); border-radius: 14.1% / 6.5%; box-shadow: var(--shadow-phone); }
 }
+
+@media (min-width: 1024px) {
+  .demo-hold { --ph: clamp(430px, min(calc(100svh - 214px), 56.4vw), 676px); }
+  .phone--side { display: block; flex: 0 0 auto; height: calc(var(--ph) * .9); margin-top: calc(var(--ph) * .2); border-radius: 14.3% / 6.6%; }
+}
+
+/* The hold: the stage stays under the nav for a little extra scrolling, then
+   moves on. Plain position: sticky, so the wheel, touch, keyboard, scrollbar
+   and anchor links all behave as usual. Not on phones, not in short windows. */
+@media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  /* The extra room is a spacer, not padding: a sticky box only travels
+     inside its parent's content box. */
+  .js .demo-hold::after { content: ""; display: block; height: clamp(220px, 50svh, 440px); }
+  .js .demo-pin { position: sticky; top: max(calc(var(--nav-h) + 16px), calc((100svh - var(--block-h)) / 2)); }
+}
+
+/* ---------- Live demos (phone and Mac) ---------- */
+
+.demo { position: relative; }
+.demo-screens { position: absolute; inset: 0; container-type: inline-size; }
+.demo-screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s linear .3s;
+}
+.demo-screen.from-next { transform: translateX(3%); }
+.demo-screen.from-prev { transform: translateX(-3%); }
+.demo-screen.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s; }
+.demo-screen > img, .demo-screen > picture, .demo-screen > picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.hot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 3.6cqw;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s var(--ease);
+}
+.mac-shot .hot { border-radius: .8cqw; }
+/* A small control keeps a finger-sized target. */
+.hot::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+.hot:active { background-color: var(--color-hot-press); }
+.hot:focus-visible { outline: 2px solid var(--color-murmur-white); outline-offset: 2px; box-shadow: 0 0 0 5px var(--color-hot-halo); }
+:root:not([data-theme="dark"]) .mac-shot .hot:focus-visible { outline-color: var(--color-charcoal); box-shadow: 0 0 0 5px var(--color-nav-glass); }
+@media (hover: hover) and (pointer: fine) {
+  .hot:hover { background-color: var(--color-hot-hover); }
+  :root:not([data-theme="dark"]) .mac-shot .hot:hover { background-color: var(--color-charcoal-10); }
+}
+/* The control to try next gets a ring that plays twice, then rests. */
+.hot--lead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-murmur-white);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+:root:not([data-theme="dark"]) .mac-shot .hot--lead::after { border-color: var(--color-charcoal); }
+.demo-screen.is-on.cue .hot--lead::after { animation: hot-ring 1.5s var(--ease) .5s 2; }
+@keyframes hot-ring {
+  0% { opacity: 0; transform: scale(.94); }
+  25% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+.hot--ghost { cursor: pointer; }
+.demo-debug .hot { outline: 1px solid var(--color-debug); background: var(--color-debug-fill); }
+.demo-debug .hot--lead { outline-style: dashed; }
+
+/* Recording screen: the timer and the marks are drawn live over the screenshot. */
+.rec { position: absolute; inset: 0; pointer-events: none; opacity: 0; font-family: "Google Sans Flex", var(--font-sans); font-variant-numeric: tabular-nums; }
+.rec.is-ready { opacity: 1; }
+.rec-timer {
+  position: absolute;
+  left: 9.4cqw;
+  top: 66.9cqw;
+  width: 75cqw;
+  height: 26cqw;
+  padding-left: .8cqw;
+  background: var(--color-murmur-teal);
+  color: var(--color-murmur-ink);
+  font-size: 23.41cqw;
+  line-height: 26cqw;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+}
+.rec-count {
+  position: absolute;
+  left: 5.1cqw;
+  top: 128.6cqw;
+  width: 40cqw;
+  height: 8.6cqw;
+  padding-left: 1cqw;
+  background: var(--color-murmur-ground);
+  color: var(--color-murmur-white);
+  font-size: 5.09cqw;
+  line-height: 8.2cqw;
+  white-space: nowrap;
+}
+.rec-marks {
+  position: absolute;
+  left: 5.1cqw;
+  top: 138.4cqw;
+  width: 90cqw;
+  height: 24.4cqw;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2.04cqw;
+  padding: 1.3cqw 0 0 1cqw;
+  background: var(--color-murmur-ground);
+}
+.rec-mark {
+  display: flex;
+  align-items: center;
+  gap: 2.04cqw;
+  height: 9.16cqw;
+  padding-inline: 3.56cqw;
+  border-radius: 2.54cqw;
+  background: var(--color-murmur-teal);
+  color: var(--color-murmur-ink);
+  font-size: 3.82cqw;
+  line-height: 4.58cqw;
+  font-weight: 500;
+}
+.rec-mark svg { width: 3.05cqw; height: 3.56cqw; flex-shrink: 0; }
+.rec-mark.is-new { animation: mark-in .5s var(--ease) both; }
+@keyframes mark-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+
+/* The one-time nudge, pointing at Record. */
+.demo-hint {
+  position: absolute;
+  right: 5%;
+  bottom: 12.6%;
+  z-index: 3;
+  padding: 6px 10px;
+  border: 1px solid var(--color-stroke-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s;
+}
+.demo-hint::after {
+  content: "";
+  position: absolute;
+  right: 26px;
+  top: 100%;
+  width: 1px;
+  height: 12px;
+  background: var(--color-stroke-strong);
+}
+.demo-hint.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s; }
+
+/* Caption under a demo: where you are, and what to try. */
+.demo-bar { display: none; }
+.js .demo-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 14px; min-height: 58px; }
+@media (min-width: 768px) { .js .demo-bar { min-height: 42px; } }
+.demo-cap { min-width: 0; font-size: 15px; line-height: 22px; color: var(--color-text-secondary); }
+.demo-cap-name { margin-right: 6px; font-weight: 500; color: var(--color-text-primary); }
+.demo-restart {
+  flex-shrink: 0;
+  padding: 10px 0;
+  margin-block: -10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.demo-restart[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .demo-restart:hover > .u { background-size: 100% 1.5px; color: var(--color-accent); }
+}
+.demo-restart:focus-visible > .u { background-size: 100% 1.5px; }
 
 .row--feature { display: flex; flex-direction: column; gap: 4px; padding-block: 16px; }
 
@@ -579,6 +766,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 }
 
 .mac { display: flex; flex-direction: column; gap: 32px; }
+.mac-demo { min-width: 0; }
 .mac-shot {
   overflow: hidden;
   border: 1px solid var(--color-stroke-frame);
@@ -605,7 +793,8 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 
 @media (min-width: 1024px) {
   .mac { flex-direction: row; align-items: center; gap: 64px; }
-  .mac-shot { flex: 0 0 59%; box-shadow: var(--shadow-mac); }
+  .mac-demo { flex: 0 0 59%; }
+  .mac-shot { box-shadow: var(--shadow-mac); }
   .mac-copy { flex: 1 1 0; min-width: 0; }
   .mac-intro { gap: 12px; }
   .mac-lede { font-size: 18px; line-height: 27px; }
@@ -909,5 +1098,9 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .row--lead:hover .row-t, .row--link:hover .row-t { transform: none; }
   .skip { transition: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .demo-screen, .demo-screen.is-on { transform: none; transition: opacity .2s linear, visibility 0s; }
+  .demo-screen.is-on.cue .hot--lead::after { animation: none; }
+  .rec-mark.is-new { animation: none; }
+  .demo-hint, .demo-hint.on { transform: none; transition: opacity .3s linear, visibility 0s; }
   .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 }
