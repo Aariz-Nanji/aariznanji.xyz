@@ -26,6 +26,17 @@
   --color-murmur-ink: #1A1A1A;
   --color-murmur-ground: #252525;
   --color-murmur-white: #FFFFFF;
+  --color-murmur-tile: #3B3B3B;
+  --color-murmur-well: #1F1F1F;
+  --color-murmur-dim: #C9C9C9;
+  --color-murmur-mute: #929292;
+  --color-murmur-red: #FF6B5E;
+  --color-murmur-sky: #94DCE8;
+  --color-murmur-lock-a: #242424;
+  --color-murmur-lock-b: #282828;
+  --color-hot-off: rgba(37, 37, 37, .62);
+  --color-hot-show: #9DBDF8;
+  --color-hot-rest: rgba(255, 255, 255, .5);
   --color-hot-hover: rgba(255, 255, 255, .09);
   --color-hot-press: rgba(255, 255, 255, .16);
   --color-hot-halo: rgba(22, 21, 20, .7);
@@ -637,7 +648,16 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   25% { opacity: .9; }
   100% { opacity: 0; transform: scale(1.14); }
 }
+/* At rest the next control keeps a hairline, so there is always one obvious thing to tap. */
+.phone--main .hot--lead { box-shadow: inset 0 0 0 1px var(--color-hot-rest); }
 .hot--ghost { cursor: pointer; }
+/* A control with nothing behind it in this demo: dimmed, and says so when tried. */
+.hot--off, .hot--off:active { background-color: var(--color-hot-off); cursor: not-allowed; }
+.hot--off::before { content: none; }
+@media (hover: hover) and (pointer: fine) { .hot--off:hover { background-color: var(--color-hot-off); } }
+/* "Show what's tappable": every live control outlined for a few seconds. */
+.show-hots .hot:not(.hot--off) { box-shadow: inset 0 0 0 1.5px var(--color-hot-show); }
+.phone--main { cursor: default; }
 .demo-debug .hot { outline: 1px solid var(--color-debug); background: var(--color-debug-fill); }
 .demo-debug .hot--lead { outline-style: dashed; }
 
@@ -701,6 +721,23 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .rec-mark.is-new { animation: mark-in .5s var(--ease) both; }
 @keyframes mark-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 
+.rec-wave {
+  position: absolute; left: 10.18cqw; top: 96.18cqw; width: 79.64cqw; height: 13.23cqw;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--color-murmur-teal);
+  box-shadow: 0 0 0 .8cqw var(--color-murmur-teal);
+}
+.rec-wave b { width: 1.02cqw; border-radius: .51cqw; background: var(--color-murmur-ink); transition: height .11s linear; }
+.rec-pill, .rec-pause { position: absolute; display: none; background: var(--color-murmur-ground); color: var(--color-murmur-white); }
+.rec.is-paused .rec-pill, .rec.is-paused .rec-pause { display: flex; }
+.rec-pill { left: 61cqw; top: 18.3cqw; width: 35cqw; height: 11.2cqw; align-items: center; justify-content: flex-end; padding-right: 1.02cqw; box-sizing: border-box; }
+.rec-pill span { display: flex; align-items: center; gap: 2.04cqw; height: 9.16cqw; padding: 0 3.56cqw 0 3.05cqw; border-radius: 3.05cqw; background: var(--color-murmur-tile); font-size: 3.82cqw; font-weight: 500; line-height: 4.58cqw; }
+.rec-pill i { width: 2.54cqw; height: 2.54cqw; border-radius: 50%; background: var(--color-murmur-mute); }
+.rec-pause { left: 7.12cqw; top: 169.5cqw; width: 18.3cqw; height: 23.4cqw; flex-direction: column; align-items: center; gap: 2.04cqw; padding-top: 1.53cqw; box-sizing: border-box; }
+.rec-pause-tile { display: flex; align-items: center; justify-content: center; width: 13.23cqw; height: 13.23cqw; border-radius: 3.56cqw; background: var(--color-murmur-tile); }
+.rec-pause-tile svg { width: 5.09cqw; height: 5.09cqw; }
+.rec-pause-label { font-size: 3.82cqw; line-height: 5.09cqw; }
+
 /* The one-time nudge, pointing at Record. */
 .demo-hint {
   position: absolute;
@@ -735,8 +772,15 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 
 /* Caption under a demo: where you are, and what to try. */
 .demo-bar { display: none; }
-.js .demo-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 14px; min-height: 58px; }
+.js .demo-bar { display: flex; align-items: flex-start; gap: 24px; padding-top: 14px; min-height: 84px; }
+.demo-mid { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+.demo-tools { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.demo-bar .seq-bar { flex: 1 1 0; }
 @media (min-width: 768px) { .js .demo-bar { min-height: 42px; } }
+@media (min-width: 1024px) {
+  .demo-mid { flex: 1.5 1 0; justify-content: center; }
+  .demo-bar .seq-bar--right { text-align: right; }
+}
 .demo-cap { min-width: 0; font-size: 15px; line-height: 22px; color: var(--color-text-secondary); }
 .demo-cap-name { margin-right: 6px; font-weight: 500; color: var(--color-text-primary); }
 .demo-restart {
@@ -752,6 +796,106 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   cursor: pointer;
 }
 .demo-restart[hidden] { display: none; }
+.demo-restart[aria-pressed="true"] > .u { background-size: 100% 1.5px; color: var(--color-accent); }
+
+/* The two side phones: a caption and Replay under each. */
+.seq { position: relative; background: var(--color-murmur-ground); }
+.seq-bar { min-width: 0; font-size: 15px; line-height: 22px; color: var(--color-text-secondary); }
+.seq-cap { margin-right: 6px; }
+.seq-replay[hidden] { display: inline-block; visibility: hidden; }
+.seq-row { display: flex; justify-content: center; gap: 16px; padding-top: 40px; }
+.seq-row[hidden] { display: none; }
+.seq-col { flex: 1 1 0; min-width: 0; max-width: 280px; }
+.seq-row .phone--side { display: block; width: 100%; }
+.seq-row .seq-bar { padding-top: 12px; }
+.seq-row .seq-cap { display: block; margin: 0; }
+
+/* App overlays, drawn at the designs' own 393 x 852 points and scaled to fit. */
+.app {
+  position: absolute;
+  left: -.5px;
+  top: -.5px;
+  width: 393px;
+  height: 852px;
+  transform-origin: 0 0;
+  transform: scale(var(--k, 1));
+  pointer-events: none;
+  font-family: "Google Sans Flex", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  opacity: 0;
+}
+.seq.is-live > .app, .demo-screen > .app { opacity: 1; }
+.seq.is-live > .seq-still { visibility: hidden; }
+.app img { position: absolute; left: 0; width: 393px; height: 852px; max-width: none; object-fit: fill; }
+.app svg { display: block; flex-shrink: 0; }
+.seq-snap, .seq-snap * { transition: none !important; }
+
+/* Lock Screen: the Live Activity, rebuilt over the screenshot. */
+.lk { background: url("assets/murmur-lock.webp") 0 0 / 393px 852px no-repeat; }
+.lk-patch { position: absolute; left: 0; top: 484px; width: 393px; height: 196px; background: linear-gradient(180deg, var(--color-murmur-lock-a), var(--color-murmur-lock-b)); }
+.lk-card {
+  position: absolute; left: 16px; top: 500px; width: 361px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 24px;
+  background: var(--color-murmur-tile);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+.lk-card.is-off { opacity: 0; transform: translateY(28px) scale(.96); }
+.lk-top, .lk-bot { display: flex; align-items: center; justify-content: space-between; }
+.lk-bot { padding-top: 2px; }
+.lk-id { display: flex; align-items: center; gap: 8px; }
+.lk-ico { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--color-murmur-well); }
+.lk-name { color: var(--color-murmur-dim); font-size: 14px; font-weight: 500; line-height: 18px; }
+.lk-rec { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 8px; border-radius: 7px; background: var(--color-murmur-well); color: var(--color-murmur-white); font-size: 13px; font-weight: 600; line-height: 16px; }
+.lk-rec i { width: 8px; height: 8px; border-radius: 4px; background: var(--color-murmur-red); }
+.lk-time { color: var(--color-murmur-white); font-size: 30px; line-height: 32px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.lk-mid { position: relative; height: 28px; }
+.lk-wave, .lk-marked { position: absolute; inset: 0; display: flex; align-items: center; transition: opacity .3s linear; }
+.lk-wave { justify-content: space-between; }
+.lk-wave b { width: 3px; height: 3px; border-radius: 2px; background: var(--color-murmur-white); transition: height .11s linear, opacity .11s linear; }
+.lk-marked { gap: 10px; opacity: 0; }
+.lk-card.is-marked .lk-wave { opacity: 0; }
+.lk-card.is-marked .lk-marked { opacity: 1; }
+.lk-mk-ico { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--color-murmur-well); color: var(--color-murmur-white); }
+.lk-mk-ico svg { width: 11px; height: 13px; }
+.lk-mk-t { color: var(--color-murmur-white); font-size: 20px; font-weight: 600; line-height: 26px; font-variant-numeric: tabular-nums; }
+.lk-count { color: var(--color-murmur-dim); font-size: 15px; line-height: 20px; }
+.lk-btn { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 14px; border-radius: 14px; background: var(--color-murmur-white); color: var(--color-murmur-ink); font-size: 17px; font-weight: 600; line-height: 22px; transition: transform .15s var(--ease); }
+.lk-btn svg { width: 12px; height: 14px; }
+.lk-btn.is-down { transform: scale(.92); }
+
+/* Notes: the "being written" screen, then the note, section by section. */
+.nt { background: var(--color-murmur-ground); }
+.nt-proc { top: 0; }
+.nt-note { position: absolute; inset: 0; background: var(--color-murmur-ground); transition: opacity .5s linear; }
+.nt.is-proc .nt-note { opacity: 0; }
+.nt-band { position: absolute; left: 0; width: 393px; overflow: hidden; transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.nt-band.is-off { opacity: 0; transform: translateY(16px); }
+
+/* Marks tab and the Marks pill: built from the note's own parts. */
+.mk-body { position: absolute; left: 0; top: 250px; width: 393px; height: 602px; box-sizing: border-box; padding: 10px 20px 0; background: var(--color-murmur-ground); }
+.mk-tabs { display: flex; gap: 8px; }
+.mk-tabs span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; background: var(--color-murmur-tile); color: var(--color-murmur-white); font-size: 16px; line-height: 20px; }
+.mk-tabs .on { background: var(--color-murmur-white); color: var(--color-murmur-ink); font-weight: 600; }
+.mk-list { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; }
+.mk-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 2px solid var(--color-murmur-sky); border-radius: 12px; }
+.mk-h { display: flex; align-items: center; gap: 8px; color: var(--color-murmur-sky); font-size: 15px; font-weight: 600; line-height: 20px; font-variant-numeric: tabular-nums; }
+.mk-h svg { width: 14px; height: 16px; }
+.mk-q { color: var(--color-murmur-white); font-size: 17px; line-height: 27px; }
+.mk-foot { margin: 0; padding-top: 14px; color: var(--color-murmur-mute); font-size: 13px; line-height: 18px; }
+.mk-home { position: absolute; left: 129.5px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: var(--color-murmur-white); }
+.pp-pill { position: absolute; right: 20px; top: 669px; display: flex; align-items: center; justify-content: center; width: 102px; height: 36px; border-radius: 12px; background: var(--color-murmur-tile); color: var(--color-murmur-white); font-size: 15px; font-weight: 500; line-height: 18px; }
+
+/* The real time, over the status bar's 9:41. */
+.sb-clock {
+  position: absolute; z-index: 2; left: 9.16cqw; top: 4.58cqw; width: 18.3cqw; height: 6.87cqw;
+  background: var(--color-murmur-ground); color: var(--color-murmur-white);
+  font-family: "Google Sans Flex", system-ui, sans-serif; font-size: 4.33cqw; font-weight: 600; line-height: 6.87cqw; text-align: center;
+  font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0;
+}
+.sb-clock.is-ready { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
   .demo-restart:hover > .u { background-size: 100% 1.5px; color: var(--color-accent); }
 }
@@ -1101,6 +1245,9 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .demo-screen, .demo-screen.is-on { transform: none; transition: opacity .2s linear, visibility 0s; }
   .demo-screen.is-on.cue .hot--lead::after { animation: none; }
   .rec-mark.is-new { animation: none; }
+  .lk-card, .lk-card.is-off, .nt-band, .nt-band.is-off { transform: none; transition: opacity .3s linear; }
+  .lk-btn, .lk-btn.is-down { transform: none; transition: none; }
+  .lk-wave b, .rec-wave b { transition: none; }
   .demo-hint, .demo-hint.on { transform: none; transition: opacity .3s linear, visibility 0s; }
   .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 }

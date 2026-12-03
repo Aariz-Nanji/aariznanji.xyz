@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="site.css?v=r5">
+<script src="site.js?v=r5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -139,24 +139,32 @@
     <div class="demo-hold" id="demo">
       <div class="demo-pin">
         <div class="phones" data-reveal-group>
-          <figure class="phone phone--side" id="side-left">
-            <picture><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/murmur-lock.webp" width="786" height="1704"><img src="assets/murmur-library.png" width="781" height="1694" loading="lazy" decoding="async" data-alt-light="Murmur on iPhone: the lecture library, a list of lecture cards with a Record button" data-alt-dark="Murmur on the iPhone Lock Screen: a recording in progress with a Mark button" alt="Murmur on iPhone. In the light theme, the lecture library; in the dark theme, the Lock Screen while a recording runs."></picture>
+          <figure class="phone phone--side seq" id="side-left">
+            <img class="seq-still" src="assets/murmur-lock.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on the iPhone Lock Screen: a recording running as a Live Activity, with a timer, a waveform and a Mark button">
           </figure>
           <div class="phone-clip">
             <div class="phone phone--main demo" id="phone-demo">
               <img class="demo-first" src="assets/demo-library.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on iPhone: the lecture library, with lecture cards and a Record button">
             </div>
           </div>
-          <figure class="phone phone--side" id="side-right">
-            <picture><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/murmur-notes-dark.png" width="781" height="1693"><img src="assets/murmur-notes.png" width="781" height="1694" loading="lazy" decoding="async" alt="Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results"></picture>
+          <figure class="phone phone--side seq" id="side-right">
+            <img class="seq-still" src="assets/demo-note.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results">
           </figure>
         </div>
-        <div class="demo-bar">
-          <p class="demo-cap" id="phone-cap"><span class="demo-cap-name">Library</span> <span class="demo-cap-hint">Tap Record.</span></p>
-          <button class="demo-restart" id="phone-restart" type="button" hidden><span class="u">Restart</span></button>
+        <div class="demo-bar" id="phone-bar">
+          <p class="seq-bar" id="seq-bar-left"><span class="seq-cap">Recording with the phone locked.</span> <button class="demo-restart seq-replay" type="button" hidden aria-label="Replay the Lock Screen recording"><span class="u">Replay</span></button></p>
+          <div class="demo-mid">
+            <p class="demo-cap" id="phone-cap"><span class="demo-cap-name">Library</span> <span class="demo-cap-hint">Tap Record.</span></p>
+            <span class="demo-tools">
+              <button class="demo-restart" id="phone-show" type="button" aria-pressed="false"><span class="u">Show what's tappable</span></button>
+              <button class="demo-restart" id="phone-restart" type="button" hidden><span class="u">Restart</span></button>
+            </span>
+          </div>
+          <p class="seq-bar seq-bar--right" id="seq-bar-right"><span class="seq-cap">Notes, written for the subject.</span> <button class="demo-restart seq-replay" type="button" hidden aria-label="Replay the notes being written"><span class="u">Replay</span></button></p>
         </div>
       </div>
     </div>
+    <div class="seq-row" id="seq-row" hidden><div class="seq-col" id="seq-col-left"></div><div class="seq-col" id="seq-col-right"></div></div>
 
     <div class="split">
       <div class="split-rail" data-reveal>
