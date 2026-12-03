@@ -32,6 +32,21 @@
 
   --ease: cubic-bezier(.16, 1, .3, 1);
 
+  /* Motion timings. Tune here; the matching beats between elements are the
+     MOTION constants at the top of site.js. */
+  --dur-rise: .85s;         /* blocks and rows rising in */
+  --dur-rule: 1.05s;        /* section rules drawing from the left */
+  --dur-word: .9s;          /* hero words */
+  --hero-word-step: 90ms;   /* between hero words */
+  --hero-pause: 1000ms;     /* name and tagline, then a pause, then the rest */
+  --hero-step: 200ms;       /* pitch, buttons, then the Right now rows */
+  --hero-row-step: 90ms;    /* between Right now rows */
+  --dur-wave: 1.6s;         /* waveform stroke */
+  --wave-notes-at: 1.35s;   /* note lines start after the waveform */
+  --dur-wordmark: .9s;      /* footer name */
+  --wordmark-pause: .25s;   /* hold before the footer underline draws */
+  --dur-fill: .6s;          /* About statement, per word */
+
   /* Fluid layout values: the first number is the 390 artboard, the last the 1440 one. */
   --pad: clamp(20px, calc(7.238vw - 8.23px), 96px);
   --section-top: clamp(64px, calc(52.1px + 3.048vw), 96px);
@@ -588,7 +603,7 @@ html:not(.js) .menu-btn { display: none; }
   font-weight: 300;
   letter-spacing: -0.01em;
 }
-.js .about-statement .w { color: var(--color-charcoal-30); transition: color .5s var(--ease); }
+.js .about-statement .w { color: var(--color-charcoal-30); transition: color var(--dur-fill) var(--ease); }
 .js .about-statement .w.on { color: var(--color-charcoal); }
 .about-cols { display: flex; flex-direction: column; gap: 16px; }
 .about-col { display: flex; flex-direction: column; gap: 16px; color: var(--color-charcoal-70); line-height: 26px; }
@@ -723,50 +738,59 @@ html:not(.js) .menu-btn { display: none; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-.js .hero .w { animation: word-rise .9s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
-.js .hero .follow { animation: follow-up .9s var(--ease) both; animation-delay: calc(700ms + var(--d) * 120ms); }
+.js .hero .w { animation: word-rise var(--dur-word) var(--ease) both; animation-delay: calc(var(--i) * var(--hero-word-step)); }
+.js .hero .follow { animation: follow-up var(--dur-rise) var(--ease) both; animation-delay: calc(var(--hero-pause) + var(--d) * var(--hero-step)); }
+/* The Right now list comes in row by row rather than as one block. */
+.js .hero .hero-now.follow { animation: none; }
+.js .hero .hero-now > li { animation: follow-up var(--dur-rise) var(--ease) both; animation-delay: calc(var(--hero-pause) + 2 * var(--hero-step) + var(--r, 0) * var(--hero-row-step)); }
+.hero-now > li:nth-child(2) { --r: 1; }
+.hero-now > li:nth-child(3) { --r: 2; }
+.hero-now > li:nth-child(4) { --r: 3; }
+.hero-now > li:nth-child(5) { --r: 4; }
+.hero-now > li:nth-child(6) { --r: 5; }
 
-.pre[data-reveal=""], .pre[data-reveal-group] > *, .pre[data-reveal-group] > .phone-clip > * { opacity: 0; transform: translateY(16px); }
-.pre.in[data-reveal=""], .pre.in[data-reveal-group] > *, .pre.in[data-reveal-group] > .phone-clip > * {
+/* Scroll reveals. site.js marks each unit with data-rv and adds .pre while it
+   waits below the fold, then .in with a --delay so that things arriving
+   together play one after another: rule, heading, then rows. */
+.pre[data-rv="rise"] { opacity: 0; transform: translateY(16px); }
+.pre.in[data-rv="rise"] {
   opacity: 1;
   transform: none;
-  transition: opacity .6s var(--ease), transform .6s var(--ease);
-  transition-delay: calc(var(--i, 0) * 45ms);
+  transition: opacity var(--dur-rise) var(--ease) var(--delay, 0ms), transform var(--dur-rise) var(--ease) var(--delay, 0ms);
 }
 
-.pre[data-reveal="rule"] { transform: scaleX(0); }
-.pre.in[data-reveal="rule"] { transform: none; transition: transform 1.1s var(--ease); }
+.pre[data-rv="rule"] { transform: scaleX(0); }
+.pre.in[data-rv="rule"] { transform: none; transition: transform var(--dur-rule) var(--ease) var(--delay, 0ms); }
 
-.pre[data-reveal="wave"] .wave-sig,
-.pre[data-reveal="wave"] .wave-note { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.pre[data-reveal="wave"] .wave-gap,
-.pre[data-reveal="wave"] .wave-cap { opacity: 0; }
-.pre.in[data-reveal="wave"] .wave-sig { animation: draw 1.2s var(--ease) both; }
-.pre.in[data-reveal="wave"] .wave-gap { animation: fade-in .4s var(--ease) .7s both; }
-.pre.in[data-reveal="wave"] .wave-note { animation: draw .7s var(--ease) both; animation-delay: calc(.85s + var(--n) * 90ms); }
-.pre.in[data-reveal="wave"] .wave-cap { animation: fade-in .6s var(--ease) 1s both; }
+.pre[data-rv="wave"] .wave-sig,
+.pre[data-rv="wave"] .wave-note { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pre[data-rv="wave"] .wave-gap,
+.pre[data-rv="wave"] .wave-cap { opacity: 0; }
+.pre.in[data-rv="wave"] .wave-sig { animation: draw var(--dur-wave) var(--ease) var(--delay, 0ms) both; }
+.pre.in[data-rv="wave"] .wave-gap { animation: fade-in .5s var(--ease) both; animation-delay: calc(var(--delay, 0ms) + var(--wave-notes-at) - .25s); }
+.pre.in[data-rv="wave"] .wave-note { animation: draw .9s var(--ease) both; animation-delay: calc(var(--delay, 0ms) + var(--wave-notes-at) + var(--n) * 140ms); }
+.pre.in[data-rv="wave"] .wave-cap { animation: fade-in .7s var(--ease) both; animation-delay: calc(var(--delay, 0ms) + var(--wave-notes-at) + .3s); }
 
-.pre[data-reveal="wordmark"] .wordmark-name { opacity: 0; transform: translateY(16px); }
-.pre[data-reveal="wordmark"] .wordmark-line { transform: scaleX(0); }
-.pre.in[data-reveal="wordmark"] .wordmark-name { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease); }
-.pre.in[data-reveal="wordmark"] .wordmark-line { transform: none; transition: transform .9s var(--ease) .55s; }
+.pre[data-rv="wordmark"] .wordmark-name { opacity: 0; transform: translateY(16px); }
+.pre[data-rv="wordmark"] .wordmark-line { transform: scaleX(0); }
+.pre.in[data-rv="wordmark"] .wordmark-name { opacity: 1; transform: none; transition: opacity var(--dur-wordmark) var(--ease) var(--delay, 0ms), transform var(--dur-wordmark) var(--ease) var(--delay, 0ms); }
+.pre.in[data-rv="wordmark"] .wordmark-line { transform: none; transition: transform var(--dur-rule) var(--ease); transition-delay: calc(var(--delay, 0ms) + var(--dur-wordmark) + var(--wordmark-pause)); }
 
 /* ---------- Reduced motion: opacity only ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .js .hero .w, .js .hero .follow { animation-name: fade-in; animation-duration: .5s; }
-  .pre[data-reveal=""], .pre[data-reveal-group] > *, .pre[data-reveal-group] > .phone-clip > *,
-  .pre[data-reveal="wordmark"] .wordmark-name { transform: none; }
-  .pre.in[data-reveal=""], .pre.in[data-reveal-group] > *, .pre.in[data-reveal-group] > .phone-clip > *,
-  .pre.in[data-reveal="wordmark"] .wordmark-name { transition: opacity .5s linear; }
-  .pre[data-reveal="rule"], .pre[data-reveal="wordmark"] .wordmark-line { transform: none; opacity: 0; }
-  .pre.in[data-reveal="rule"], .pre.in[data-reveal="wordmark"] .wordmark-line { opacity: 1; transition: opacity .5s linear; }
-  .pre[data-reveal="wave"] .wave-sig, .pre[data-reveal="wave"] .wave-note { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0; }
-  .pre.in[data-reveal="wave"] .wave-sig,
-  .pre.in[data-reveal="wave"] .wave-note,
-  .pre.in[data-reveal="wave"] .wave-gap,
-  .pre.in[data-reveal="wave"] .wave-cap { animation: fade-in .5s linear both; }
+  .js .hero .w, .js .hero .follow, .js .hero .hero-now > li { animation-name: fade-in; animation-duration: .5s; animation-timing-function: linear; }
+  .pre[data-rv="rise"], .pre[data-rv="wordmark"] .wordmark-name { transform: none; }
+  .pre.in[data-rv="rise"], .pre.in[data-rv="wordmark"] .wordmark-name { transition: opacity .5s linear var(--delay, 0ms); }
+  .pre[data-rv="rule"], .pre[data-rv="wordmark"] .wordmark-line { transform: none; opacity: 0; }
+  .pre.in[data-rv="rule"] { opacity: 1; transition: opacity .5s linear var(--delay, 0ms); }
+  .pre.in[data-rv="wordmark"] .wordmark-line { opacity: 1; transition: opacity .5s linear; transition-delay: calc(var(--delay, 0ms) + .3s); }
+  .pre[data-rv="wave"] .wave-sig, .pre[data-rv="wave"] .wave-note { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0; }
+  .pre.in[data-rv="wave"] .wave-sig,
+  .pre.in[data-rv="wave"] .wave-note,
+  .pre.in[data-rv="wave"] .wave-gap,
+  .pre.in[data-rv="wave"] .wave-cap { animation: fade-in .5s linear var(--delay, 0ms) both; }
   .nav { transition: background-color .3s linear; }
   .nav.is-condensed { height: var(--nav-h); }
   .btn, .icon-btn, .btn .arrow, .row--link .arrow { transition-property: background-color, color, border-color; }

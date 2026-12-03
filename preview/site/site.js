@@ -1,6 +1,20 @@
 // Set this to a cal.com or Calendly link to show the "Book a call" button.
 var BOOKING_URL = "";
 
+// Motion beats, in milliseconds. Durations live in site.css (:root, --dur-*).
+var MOTION = {
+  triggerInset: 0.18, // a reveal starts once the element's top is this far above the viewport's bottom edge
+  beatRule: 180,      // after a section rule starts, before the next thing
+  beatBlock: 150,     // after a heading or block starts, before the next thing
+  beatRow: 90,        // between rows and columns that arrive together
+  maxLag: 1200,       // nothing waits in the queue longer than this
+  countHold: 400,     // a year starts counting this long after its row starts rising
+  countDur: 1200,     // how long the count-up runs
+  settle: 3400,       // after its delay, an element is returned to plain markup
+  fillStart: 0.82,    // About statement starts filling when its top reaches this share of the viewport height
+  fillEnd: 0.4        // and is fully inked when its centre reaches this share
+};
+
 (function () {
   'use strict';
 
@@ -98,50 +112,142 @@ var BOOKING_URL = "";
   /* ---- Count-up for the leadership years ---- */
   function countUp(el) {
     var end = parseInt(el.getAttribute('data-count'), 10);
-    if (reduced() || isNaN(end)) return;
+    if (isNaN(end)) return;
+    if (reduced()) { el.textContent = String(end); return; }
     var start = end - 36;
-    var dur = 800;
+    var dur = MOTION.countDur;
     var t0 = null;
     function frame(t) {
+      if (el.getAttribute('data-counting') !== '1') return; // snapped to its end value meanwhile
       if (t0 === null) t0 = t;
       var p = Math.min(1, (t - t0) / dur);
       var e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
       el.textContent = String(Math.round(start + (end - start) * e));
-      if (p < 1) requestAnimationFrame(frame);
+      if (p < 1) requestAnimationFrame(frame); else el.removeAttribute('data-counting');
     }
-    el.textContent = String(start);
     requestAnimationFrame(frame);
   }
+  function countReset(el) {
+    el.removeAttribute('data-counting');
+    el.textContent = el.getAttribute('data-count');
+  }
 
-  /* ---- Play-once reveals. Only things that start below the fold are hidden;
-     anything already on screen at load stays exactly where it is. ---- */
-  var targets = document.querySelectorAll('[data-reveal], [data-reveal-group]');
-  if ('IntersectionObserver' in window) {
-    var vh = window.innerHeight || root.clientHeight;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        io.unobserve(el);
-        el.classList.add('in');
-        each(el.querySelectorAll('[data-count]'), function (n) {
-          var i = parseInt(n.parentNode.style.getPropertyValue('--i') || '0', 10);
-          setTimeout(function () { countUp(n); }, i * 45);
-        });
-        // Once it has played, drop the classes so the element is plain again.
-        setTimeout(function () { el.classList.remove('pre'); el.classList.remove('in'); }, 3200);
+  /* ---- Play-once reveals.
+     Units: each [data-reveal] element, and each child of a [data-reveal-group].
+     Only units that start fully below the fold are hidden. A unit plays once its
+     top is MOTION.triggerInset of the viewport above the bottom edge, so it
+     moves where the eye already is. Units of one section that arrive together
+     queue up (rule, heading, rows) instead of all starting at once. Anything
+     scrolled past before it could play is simply shown. ---- */
+  var units = [];
+  each(document.querySelectorAll('[data-reveal], [data-reveal-group]'), function (el) {
+    if (el.hasAttribute('data-reveal-group')) {
+      each(el.children, function (child) {
+        // The centre phone rises inside its clip, so the clip's rule stays put.
+        if (child.classList.contains('phone-clip')) {
+          each(child.children, function (inner) { units.push({ el: inner, kind: 'rise', beat: MOTION.beatRow }); });
+        } else {
+          units.push({ el: child, kind: 'rise', beat: MOTION.beatRow });
+        }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    } else {
+      var kind = el.getAttribute('data-reveal') || 'rise';
+      units.push({ el: el, kind: kind, beat: kind === 'rule' ? MOTION.beatRule : MOTION.beatBlock });
+    }
+  });
 
-    each(targets, function (el) {
-      if (el.hasAttribute('data-reveal-group')) {
-        each(el.children, function (child, i) { child.style.setProperty('--i', i); });
-      }
-      if (el.getBoundingClientRect().top > vh * 0.92) {
-        el.classList.add('pre');
-        io.observe(el);
+  if ('IntersectionObserver' in window && units.length) {
+    var vh = window.innerHeight || root.clientHeight;
+    var pending = [];
+    var queues = [];   // one clock per section: { host, nextAt }
+    var byEl = function (el) {
+      for (var i = 0; i < pending.length; i++) if (pending[i].el === el) return pending[i];
+      return null;
+    };
+    var drop = function (u) {
+      var i = pending.indexOf(u);
+      if (i > -1) pending.splice(i, 1);
+      io.unobserve(u.el);
+    };
+    var clockFor = function (el) {
+      var host = el.closest ? (el.closest('section, footer') || document.body) : document.body;
+      for (var i = 0; i < queues.length; i++) if (queues[i].host === host) return queues[i];
+      var q = { host: host, nextAt: 0 };
+      queues.push(q);
+      return q;
+    };
+    var settle = function (u) {
+      u.el.classList.remove('pre');
+      u.el.classList.remove('in');
+      u.el.style.removeProperty('--delay');
+    };
+    // Shown at once, no animation: used when the reader has already scrolled past.
+    var snap = function (u) {
+      drop(u);
+      settle(u);
+      each(u.el.querySelectorAll('[data-count]'), countReset);
+    };
+    var play = function (u, now) {
+      drop(u);
+      var q = clockFor(u.el);
+      var delay = Math.max(0, Math.min(q.nextAt - now, MOTION.maxLag));
+      q.nextAt = now + delay + u.beat;
+      if (reduced()) delay = Math.min(delay, 300);
+      u.el.style.setProperty('--delay', Math.round(delay) + 'ms');
+      each(u.el.querySelectorAll('[data-count]'), function (n) {
+        if (reduced()) return;
+        var end = parseInt(n.getAttribute('data-count'), 10);
+        if (isNaN(end)) return;
+        n.setAttribute('data-counting', '1');
+        n.textContent = String(end - 36);
+        setTimeout(function () { if (n.getAttribute('data-counting') === '1') countUp(n); }, delay + MOTION.countHold);
+      });
+      // Force the hidden state to be committed before switching to the played one.
+      void u.el.offsetWidth;
+      u.el.classList.add('in');
+      setTimeout(function () { settle(u); }, delay + MOTION.settle);
+    };
+
+    var io = new IntersectionObserver(function (entries) {
+      var now = performance.now();
+      var hits = [];
+      entries.forEach(function (en) {
+        var u = byEl(en.target);
+        if (!u) return;
+        if (en.isIntersecting) hits.push(u);
+        else if (en.boundingClientRect.bottom <= 0) snap(u);
+      });
+      // Document order, so a rule leads its heading and a heading leads its rows.
+      hits.sort(function (a, b) {
+        return (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
+      });
+      hits.forEach(function (u) { play(u, now); });
+    }, { threshold: 0, rootMargin: '0px 0px -' + Math.round(MOTION.triggerInset * 100) + '% 0px' });
+
+    units.forEach(function (u) {
+      // Fully below the fold only: nothing visible at load is ever hidden.
+      if (u.el.getBoundingClientRect().top >= vh) {
+        u.el.setAttribute('data-rv', u.kind);
+        u.el.classList.add('pre');
+        pending.push(u);
+        io.observe(u.el);
       }
     });
+
+    // A fast flick or a jump (End key, anchor link) can carry an element from
+    // below the viewport to above it without the observer ever seeing it.
+    var sweepTick = false;
+    var sweep = function () {
+      sweepTick = false;
+      for (var i = pending.length - 1; i >= 0; i--) {
+        if (pending[i].el.getBoundingClientRect().bottom <= 0) snap(pending[i]);
+      }
+    };
+    var onSweep = function () {
+      if (pending.length && !sweepTick) { sweepTick = true; requestAnimationFrame(sweep); }
+    };
+    window.addEventListener('scroll', onSweep, { passive: true });
+    window.addEventListener('resize', onSweep);
   }
 
   /* ---- Scroll-fill on the About statement ---- */
@@ -162,7 +268,9 @@ var BOOKING_URL = "";
       fillTick = false;
       var r = fill.getBoundingClientRect();
       var h = window.innerHeight || root.clientHeight;
-      var p = (h * 0.9 - r.top) / (h * 0.5 + r.height * 0.5);
+      // Starts once the statement is properly in view and finishes as its centre
+      // reaches the upper-middle of the viewport.
+      var p = (h * MOTION.fillStart - r.top) / (h * (MOTION.fillStart - MOTION.fillEnd) + r.height * 0.5);
       p = Math.max(0, Math.min(1, p));
       var on = Math.round(p * fillWords.length);
       for (var i = 0; i < fillWords.length; i++) fillWords[i].classList.toggle('on', i < on);
