@@ -1721,3 +1721,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .demo-hint.on.bob { animation: none; }
   .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 }
+
+/* PROTOTYPE ONLY: Plain mode has no holds at all. */
+.proto-plain .demo-hold::after { content: none; display: none; }
+.proto-plain .demo-pin { position: static; }

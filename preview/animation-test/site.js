@@ -19,7 +19,7 @@ var MOTION = {
 // there are animations ahead that have not played yet. Touch, keyboard, the
 // scrollbar and link jumps are never slowed. Set SLOW_SCROLL to false to turn
 // the whole thing off (the governor, the short holds and the "Slow down" pill).
-var SLOW_SCROLL = true;
+var SLOW_SCROLL = !(window.PROTO && window.PROTO.plain);   // PROTOTYPE ONLY: off in Plain mode
 var SLOW_SCROLL_CAP = 1.5;        // fastest governed scroll, in viewport heights per second
 var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
 

@@ -185,8 +185,9 @@
   }
 
   /* ---- The comparison control (prototype only). ---- */
-  var MODES = [['current', 'Current'], ['ref', 'Like the reference'], ['ease', 'Eased wheel'], ['both', 'Both']];
+  var MODES = [['plain', 'Plain'], ['current', 'Current'], ['ref', 'Like the reference'], ['ease', 'Eased wheel'], ['both', 'Both']];
   var NOTES = {
+    plain: 'Normal scrolling, nothing pinned or slowed. Timed reveals as before.',
     current: 'Live site: speed cap, "Slow down" pill, hard holds.',
     ref: 'Normal scrolling. Blocks rise with the scroll; holds slow to ' + Math.round(TUNE.holdSpeed * 100) + '% speed. No cap.',
     ease: 'Wheel and trackpad are eased. No cap; holds as on the live site.',
@@ -220,7 +221,7 @@
   function say() {
     var t = NOTES[PROTO.mode] || '';
     if (PROTO.ease) t += ' Ease ' + TUNE.ease[strength].ease + ' ms, wheel ×' + TUNE.ease[strength].wheel + '.';
-    if (reduced() && !PROTO.current) t = 'Reduce Motion is on, so scrolling is left as the browser does it.';
+    if (reduced() && !PROTO.current && !PROTO.plain) t = 'Reduce Motion is on, so scrolling is left as the browser does it.';
     note.textContent = t;
   }
   say();
@@ -229,7 +230,7 @@
     if (!b) return;
     if (b.classList.contains('x')) { box.classList.toggle('min'); b.textContent = box.classList.contains('min') ? 'Scroll prototype +' : '–'; return; }
     if (b.hasAttribute('data-mode')) {
-      try { localStorage.setItem('proto-scroll', b.getAttribute('data-mode')); } catch (err) {}
+      try { localStorage.setItem('proto-scroll2', b.getAttribute('data-mode')); } catch (err) {}
       // A fresh load, so the play-once animations can be watched again from the top.
       location.href = location.pathname;
       return;
