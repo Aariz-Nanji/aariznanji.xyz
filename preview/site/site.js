@@ -889,13 +889,15 @@ var MOTION = {
     var hint = document.createElement('div');
     hint.className = 'demo-hint';
     hint.setAttribute('aria-hidden', 'true');
-    hint.textContent = 'Try me. ' + VERB + ' Record.';
+    hint.innerHTML = '<b>Try me</b><span>' + VERB + ' Record</span>';
     var hintOn = false, hintTimer = 0;
+    var hintDone = function () { sessionFlag('demo-used', true); };
     var hideHint = function () {
+      clearTimeout(hintTimer);
+      hintTimer = 0;
       if (!hintOn) return;
       hintOn = false;
-      clearTimeout(hintTimer);
-      hint.classList.remove('on');
+      hint.classList.remove('on', 'bob');
     };
 
     fitApp(phoneEl);
@@ -982,9 +984,8 @@ var MOTION = {
       onRestart: function () { recStop(); recReset(); drawMarksOut(); if (app) app.reset(); },
       onEscape: function () { return app ? app.escape() : false; },
       onUse: function () {
-        sessionFlag('demo-used', true);
         if (restartBtn) restartBtn.hidden = false;
-        hideHint();
+        hintDone();
       }
     });
     phoneEl.appendChild(hint);
@@ -1021,6 +1022,7 @@ var MOTION = {
         else phone.caption();
       });
       phoneEl.addEventListener('click', function () { if (showing) setShow(false); }, true);
+      showBtn.addEventListener('click', function () { hintDone(); });
     }
 
     /* Load the next screens and play the first cue once the phone is near. */
@@ -1048,53 +1050,88 @@ var MOTION = {
       phone.warm();
     }
 
-    /* The nudge. If the reader scrolls on past the phone without having tried
-       it, a small label points at Record: once per visit, gone after a few
-       seconds, on any use of the demo, or when the phone leaves the screen. */
-    var NUDGE = { ready: 0.3, heldShare: 0.6, freeShare: 0.28, stay: 7000 };
-    var nudged = sessionFlag('demo-nudged') || sessionFlag('demo-used');
-    var readyY = null, lastY = window.pageYOffset || 0, nudgeTick = false;
+    /* The "Try me" popup. Once the phone is in view and has settled, a small
+       label points at Record and stays there until the reader uses the phone.
+       If they scroll away without trying it, it comes back once more, bobs once
+       as the phone is about to leave, then gives up. Never after any use. */
+    var NUDGE = { settle: 700, heldShare: 0.6, freeShare: 0.28, shows: 2 };
+    var hintShows = 0;
+    try { hintShows = parseInt(sessionStorage.getItem('demo-hints'), 10) || 0; } catch (e) {}
+    var hintOver = sessionFlag('demo-used');
+    var rebobbed = false, seenY = null, lastY = window.pageYOffset || 0, nudgeTick = false;
+    hintDone = function () {
+      hintOver = true;
+      sessionFlag('demo-used', true);
+      hideHint();
+    };
+    var bob = function () {
+      hint.classList.remove('bob');
+      void hint.offsetWidth;
+      hint.classList.add('bob');
+    };
     var showHint = function () {
-      nudged = true;
-      sessionFlag('demo-nudged', true);
+      hintTimer = 0;
+      if (hintOver || phone.used || hintOn || phone.current() !== 'library' || !recordInView()) return;
+      hintShows += 1;
+      try { sessionStorage.setItem('demo-hints', String(hintShows)); } catch (e) {}
       hintOn = true;
+      rebobbed = false;
+      seenY = window.pageYOffset || root.scrollTop || 0;
       hint.classList.add('on');
+      bob();
       phone.cue();
-      hintTimer = setTimeout(hideHint, NUDGE.stay);
+    };
+    var settled = function () {
+      var rv = phoneEl.closest('.pre');
+      return !rv || rv.classList.contains('in');
+    };
+    var recordInView = function () {
+      var h = window.innerHeight || root.clientHeight;
+      var r = phoneEl.getBoundingClientRect();
+      var navH = nav ? nav.offsetHeight : 64;
+      var top = r.top + r.height * 0.80, bottom = r.top + r.height * 0.96;   // the popup and Record
+      return r.height > 0 && top > navH + 8 && bottom < h - 4;
     };
     var checkNudge = function () {
       nudgeTick = false;
       var y = window.pageYOffset || root.scrollTop || 0;
       var down = y > lastY;
       lastY = y;
-      var h = window.innerHeight || root.clientHeight;
-      var r = phoneEl.getBoundingClientRect();
-      var navH = nav ? nav.offsetHeight : 64;
+      if (hintOver || phone.used) return;
+      var inView = recordInView();
       if (hintOn) {
-        if (r.bottom < navH + 40 || r.top > h - 40) hideHint();
+        if (!inView) { hideHint(); return; }
+        if (rebobbed || !down) return;
+        // Second nudge: the reader is scrolling on past without having tried it.
+        var past = false;
+        if (pin && window.getComputedStyle(pin).position === 'sticky') {
+          var room = hold.offsetHeight - pin.offsetHeight;
+          var stuckAt = parseFloat(window.getComputedStyle(pin).top) || 0;
+          past = room > 0 && (stuckAt - hold.getBoundingClientRect().top) / room >= NUDGE.heldShare;
+        } else {
+          past = y - seenY >= (window.innerHeight || root.clientHeight) * NUDGE.freeShare;
+        }
+        if (past) { rebobbed = true; bob(); }
         return;
       }
-      if (nudged || phone.used || phone.current() !== 'library') return;
-      if (r.bottom <= 0 || r.top >= h) { if (r.top >= h) readyY = null; return; }
-      var record = r.top + r.height * 0.92;      // where the Record button sits
-      var past = false;
-      if (pin && window.getComputedStyle(pin).position === 'sticky') {
-        // Held: most of the hold has been scrolled through.
-        var room = hold.offsetHeight - pin.offsetHeight;
-        var stuckAt = parseFloat(window.getComputedStyle(pin).top) || 0;
-        past = room > 0 && (stuckAt - hold.getBoundingClientRect().top) / room >= NUDGE.heldShare;
-      } else {
-        // Not held: the phone came into view and the reader kept going.
-        if (readyY === null) { if (r.top < h * NUDGE.ready) readyY = y; return; }
-        past = y - readyY >= h * NUDGE.freeShare;
-      }
-      if (down && past && record > navH + 48 && record < h - 12) showHint();
+      if (!inView) { clearTimeout(hintTimer); hintTimer = 0; return; }
+      if (hintShows >= NUDGE.shows || hintTimer || !settled()) return;
+      hintTimer = setTimeout(showHint, NUDGE.settle);
     };
-    window.addEventListener('scroll', function () {
-      if ((nudged && !hintOn) || nudgeTick) return;
+    var askNudge = function () {
+      if (hintOver || nudgeTick) return;
       nudgeTick = true;
       requestAnimationFrame(checkNudge);
-    }, { passive: true });
+    };
+    window.addEventListener('scroll', askNudge, { passive: true });
+    window.addEventListener('resize', askNudge);
+    window.addEventListener('load', askNudge);
+    /* The reveal can finish without a scroll: look again for a while. */
+    var looks = 0, lookId = setInterval(function () {
+      looks += 1;
+      if (hintOver || looks > 40) { clearInterval(lookId); return; }
+      askNudge();
+    }, 500);
   }
 
   /* ---- The two side phones: short sequences that play by themselves once

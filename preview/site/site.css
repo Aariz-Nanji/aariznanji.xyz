@@ -752,20 +752,25 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .rec-pause-tile svg { width: 5.09cqw; height: 5.09cqw; }
 .rec-pause-label { font-size: 3.82cqw; line-height: 5.09cqw; }
 
-/* The one-time nudge, pointing at Record. */
+/* The "Try me" popup: a small pill above Record, with a short tail down to it.
+   It never takes a tap: everything under it stays reachable. */
 .demo-hint {
   position: absolute;
-  right: 5%;
-  bottom: 12.6%;
+  right: 5.1%;
+  bottom: 13.6%;
   z-index: 3;
-  padding: 6px 10px;
-  border: 1px solid var(--color-stroke-strong);
-  border-radius: var(--radius-md);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 14px 7px 12px;
+  border: 1px solid var(--color-text-primary);
+  border-radius: 999px;
   background: var(--color-background-primary);
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
   font-size: 13px;
   line-height: 18px;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
@@ -773,16 +778,19 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   pointer-events: none;
   transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s;
 }
+.demo-hint b { font-weight: 500; color: var(--color-text-primary); }
 .demo-hint::after {
   content: "";
   position: absolute;
-  right: 26px;
+  right: 36px;
   top: 100%;
   width: 1px;
-  height: 12px;
-  background: var(--color-stroke-strong);
+  height: 9px;
+  background: var(--color-text-primary);
 }
 .demo-hint.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s; }
+.demo-hint.on.bob { animation: hint-bob .9s var(--ease) .8s 2; }
+@keyframes hint-bob { 0%, 100% { translate: 0 0; } 45% { translate: 0 -5px; } }
 
 /* Caption under a demo: where you are, and what to try. */
 .demo-bar { display: none; }
@@ -1522,5 +1530,6 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .lk-btn, .lk-btn.is-down { transform: none; transition: none; }
   .lk-wave b, .rec-wave b { transition: none; }
   .demo-hint, .demo-hint.on { transform: none; transition: opacity .3s linear, visibility 0s; }
+  .demo-hint.on.bob { animation: none; }
   .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 }
