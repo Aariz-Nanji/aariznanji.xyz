@@ -458,18 +458,15 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .hero-head { display: flex; flex-direction: column; gap: clamp(16px, calc(14.5px + .381vw), 20px); }
 .hero-name {
   font-family: var(--font-slab);
-  font-size: min(16.4vw, calc(34.29px + 7.619vw));
-  line-height: 1;
+  font-size: clamp(40px, calc(6px + 6.25vw), 96px);
+  line-height: 1.04;
   font-weight: 300;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
-.hero-tag {
-  font-family: var(--font-slab);
-  font-size: clamp(28px, calc(23.54px + 1.143vw), 40px);
-  line-height: 1.18;
-  font-weight: 300;
-  letter-spacing: -0.01em;
-}
+.hero-name .nb { white-space: nowrap; }
+/* From here the sentence is two lines: who he is, then what he does. */
+@media (min-width: 1024px) { .hero-name .accent { display: block; } }
 .w { display: inline-block; }
 
 .hero-foot { display: flex; flex-direction: column; gap: 40px; }
@@ -1568,7 +1565,6 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 
 @media (min-width: 1440px) {
   .wordmark-name { font-size: 216px; }
-  .hero-name { font-size: 144px; }
 }
 
 /* ---------- Cursor preview (fine pointers only) ---------- */
