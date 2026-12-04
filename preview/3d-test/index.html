@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D phone test · Aariz Nanji</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FDFDFC">
+<link rel="icon" href="../site/assets/favicon.svg" type="image/svg+xml">
+<script>
+/* Theme before first paint: the saved choice, otherwise the system setting. */
+(function () {
+  var d = document.documentElement, t = null;
+  d.className += ' js';
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') {
+    t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  d.setAttribute('data-theme', t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', t === 'dark' ? '#161514' : '#FDFDFC');
+  /* PROTOTYPE: ?static shows the reduced-motion version. */
+  if (/[?&]static\b/.test(location.search)) d.className += ' t3-static';
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site/site.css?v=r11">
+<link rel="stylesheet" href="3d.css?v=d1">
+<script src="3d.js?v=d1" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav-slot">
+  <div class="nav" id="nav">
+    <div class="nav-inner wrap">
+      <a class="brand" href="/preview/site/">Aariz Nanji</a>
+      <div class="nav-end">
+        <a class="nav-link t3-navlink" href="/preview/"><span class="u">Preview hub</span></a>
+        <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme">
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></g></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="t3-intro wrap">
+    <p class="t3-kicker">3D phone test</p>
+    <div class="murmur-name">
+      <img class="murmur-icon" src="../site/assets/murmur-icon.png" width="256" height="256" alt="Murmur app icon: four rounded bars on a teal tile">
+      <h1 class="murmur-title">Murmur</h1>
+    </div>
+    <p class="murmur-pitch t3-pitch">Record a lecture on your iPhone, transcribe it on the device, and get structured notes.</p>
+    <p class="t3-scroll" aria-hidden="true">Scroll <span>↓</span></p>
+  </section>
+
+  <!-- The tour. One pinned stage; the scroll position drives the phone. -->
+  <section class="t3-tour" id="tour" aria-label="A tour of Murmur on a phone">
+    <div class="t3-pin wrap">
+      <div class="t3-copy">
+        <p class="t3-count" aria-hidden="true"><span id="t3-n">01</span> / 07</p>
+        <ol class="t3-caps" id="t3-caps">
+          <li class="t3-cap"><h2 class="t3-cap-t">Folders, search, export</h2><p class="t3-cap-d">Folders per course, search, and export to Google Drive.</p></li>
+          <li class="t3-cap"><h2 class="t3-cap-t">Tap Record.</h2><p class="t3-cap-d">Works in a lecture hall with no signal.</p></li>
+          <li class="t3-cap"><h2 class="t3-cap-t">A Mark button</h2><p class="t3-cap-d">Pins moments like “this will be on the exam”, with the quote around them.</p></li>
+          <li class="t3-cap"><h2 class="t3-cap-t">Records with the screen locked</h2><p class="t3-cap-d">Start and stop from the Action Button, Control Center or the Live Activity.</p></li>
+          <li class="t3-cap"><h2 class="t3-cap-t">Transcribes on the phone</h2><p class="t3-cap-d">Parakeet TDT v3 and Whisper on Apple’s Neural Engine. No upload and no internet needed.</p></li>
+          <li class="t3-cap"><h2 class="t3-cap-t">Notes match the subject</h2><p class="t3-cap-d">Math gets results, worked examples and likely exam questions. History gets a timeline, causes and effects, and the people involved.</p></li>
+          <li class="t3-cap"><h2 class="t3-cap-t">Syncs only the transcript</h2><p class="t3-cap-d">Never the audio. A backend writes the notes: summary, outline, action items.</p></li>
+        </ol>
+        <div class="t3-bar" aria-hidden="true"><i id="t3-bar"></i></div>
+      </div>
+
+      <div class="t3-stage" id="t3-stage" aria-hidden="true">
+        <div class="t3-shadow" id="t3-shadow"></div>
+        <div class="p3d" id="p3d">
+          <div class="p3d-back">
+            <div class="p3d-cam"><i></i><i></i></div>
+          </div>
+          <div class="p3d-front">
+            <div class="p3d-screen" id="p3d-screen">
+              <img class="p3d-img is-on" data-s="library" src="../site/assets/demo-library.webp" width="786" height="1704" alt="">
+              <img class="p3d-img" data-s="recording" src="../site/assets/demo-recording.webp" width="786" height="1704" alt="">
+              <img class="p3d-img" data-s="lock" src="../site/assets/murmur-lock.webp" width="786" height="1704" alt="">
+              <img class="p3d-img" data-s="note" src="../site/assets/demo-note.webp" width="786" height="1704" alt="">
+              <img class="p3d-img" data-s="transcript" src="../site/assets/demo-transcript.webp" width="786" height="1704" alt="">
+              <div class="p3d-wave p3d-wave--rec" data-s="recording" data-bars="40"></div>
+              <div class="p3d-wave p3d-wave--lock" data-s="lock" data-bars="36"></div>
+              <div class="p3d-tap" id="p3d-tap"></div>
+            </div>
+            <div class="p3d-sheen" id="p3d-sheen"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reduced motion, or no JavaScript: the same beats as a plain sequence. -->
+  <section class="t3-plain wrap" aria-label="Murmur, step by step">
+    <ol class="t3-steps">
+      <li><img src="../site/assets/demo-library.webp" width="786" height="1704" loading="lazy" alt="Murmur’s library of lectures"><div><h2 class="t3-cap-t">Folders, search, export</h2><p class="t3-cap-d">Folders per course, search, and export to Google Drive.</p></div></li>
+      <li><img src="../site/assets/demo-recording.webp" width="786" height="1704" loading="lazy" alt="A lecture being recorded, with a Mark button"><div><h2 class="t3-cap-t">A Mark button</h2><p class="t3-cap-d">Pins moments like “this will be on the exam”, with the quote around them.</p></div></li>
+      <li><img src="../site/assets/murmur-lock.webp" width="786" height="1704" loading="lazy" alt="The recording continuing on the lock screen"><div><h2 class="t3-cap-t">Records with the screen locked</h2><p class="t3-cap-d">Start and stop from the Action Button, Control Center or the Live Activity.</p></div></li>
+      <li><img src="../site/assets/demo-note.webp" width="786" height="1704" loading="lazy" alt="Finished notes for a linear algebra lecture"><div><h2 class="t3-cap-t">Notes match the subject</h2><p class="t3-cap-d">Math gets results, worked examples and likely exam questions. History gets a timeline, causes and effects, and the people involved.</p></div></li>
+      <li><img src="../site/assets/demo-transcript.webp" width="786" height="1704" loading="lazy" alt="The transcript of the same lecture"><div><h2 class="t3-cap-t">Syncs only the transcript</h2><p class="t3-cap-d">Never the audio. A backend writes the notes: summary, outline, action items.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="t3-outro wrap">
+    <div class="rule"></div>
+    <p class="t3-outro-t">Works in a lecture hall with no signal.</p>
+    <p class="t3-outro-links"><a class="t3-link" href="/preview/site/#murmur">See Murmur on the site</a><a class="t3-link" href="/preview/">Back to the preview hub</a></p>
+  </section>
+
+</main>
+</body>
+</html>
