@@ -1716,21 +1716,64 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
 
   if (DEMO_DEBUG || /[?&]probe\b/.test(location.search)) window.__demo = { PHONE: PHONE, MAC: MAC, phone: phone, seqs: seqs };
 
+  /* ---- Murmur on Mac: a live window from 768px up. Below that the window
+     would be too small to read or press, so the picture stays. No "Try me"
+     here, and nothing below touches the phone's hint. ---- */
   var macEl = document.getElementById('mac-demo');
-  if (macEl) {
-    var mac = makeDemo(macEl, MAC, document.getElementById('mac-cap'), { label: 'Murmur on Mac, an interactive demo' });
-    if ('IntersectionObserver' in window) {
-      var macIo = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          macIo.disconnect();
-          mac.warm();
-          mac.cue();
+  if (macEl && window.MurmurMac) {
+    var macCap = document.getElementById('mac-cap');
+    var macTools = document.getElementById('mac-tools');
+    var macShow = document.getElementById('mac-show');
+    var macRestart = document.getElementById('mac-restart');
+    var macMq = window.matchMedia ? window.matchMedia('(min-width: 768px)') : null;
+    var macApp = null, macShowing = false;
+    var macFit = function () {
+      var w = macEl.clientWidth;
+      if (w) macEl.style.setProperty('--mk', (w / 1280).toFixed(5));
+    };
+    var macSetShow = function (on) {
+      macShowing = on;
+      macEl.classList.toggle('show-hots', on);
+      if (macShow) macShow.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    var macMode = function () {
+      var live = !macMq || macMq.matches;
+      if (live && !macApp) {
+        macFit();
+        if ('ResizeObserver' in window) new ResizeObserver(macFit).observe(macEl);
+        else window.addEventListener('resize', macFit);
+        macApp = window.MurmurMac(macEl, macCap, { verb: VERB, onUse: function () { if (macRestart) macRestart.hidden = false; } });
+        if (macShow && VERB === 'Tap') macShow.querySelector('.u').textContent = 'Show what\u2019s tappable';
+        macApp.el.addEventListener('click', function () { if (macShowing) macSetShow(false); }, true);
+        macApp.el.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && macApp.escape()) e.preventDefault();
         });
-      }, { threshold: 0.5 });
-      macIo.observe(macEl);
-    } else {
-      mac.warm();
+        appFont();
+      }
+      macEl.classList.toggle('is-live', live);
+      if (macTools) macTools.hidden = !live;
+      if (macCap) { macCap.setAttribute('aria-live', 'polite'); macCap.setAttribute('aria-atomic', 'true'); }
+      if (live) macApp.caption();
+      else if (macCap) {
+        macSetShow(false);
+        macCap.querySelector('.demo-cap-name').textContent = 'Library on Mac';
+        macCap.querySelector('.demo-cap-hint').textContent = 'Best on a larger screen.';
+      }
+    };
+    if (macShow) macShow.addEventListener('click', function () {
+      macSetShow(!macShowing);
+      if (macApp) macApp.caption(macShowing ? 'Everything outlined does something. ' + VERB + ' any of it.' : undefined);
+    });
+    if (macRestart) macRestart.addEventListener('click', function () {
+      macSetShow(false);
+      if (macApp) macApp.restart();
+      macRestart.hidden = true;
+      if (macShow) { try { macShow.focus({ preventScroll: true }); } catch (e) {} }
+    });
+    macMode();
+    if (macMq) {
+      if (macMq.addEventListener) macMq.addEventListener('change', macMode);
+      else if (macMq.addListener) macMq.addListener(macMode);
     }
   }
 

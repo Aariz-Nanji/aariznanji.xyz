@@ -28,9 +28,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=r8">
-<script src="murmur-app.js?v=r8" defer></script>
-<script src="site.js?v=r8" defer></script>
+<link rel="stylesheet" href="site.css?v=r9">
+<script src="murmur-app.js?v=r9" defer></script>
+<script src="murmur-mac.js?v=r9" defer></script>
+<script src="site.js?v=r9" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -187,8 +188,14 @@
         <div class="mac-shot demo" id="mac-demo">
           <picture class="demo-first"><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/mac-library-dark.webp" width="1600" height="1000"><img src="assets/mac-library.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Murmur on Mac: the lecture library, with folders in a sidebar and a grid of lecture cards"></picture>
         </div>
-        <div class="demo-bar">
-          <p class="demo-cap" id="mac-cap"><span class="demo-cap-name">Library on Mac</span> <span class="demo-cap-hint">Click Integration by parts.</span></p>
+        <div class="demo-bar" id="mac-bar">
+          <div class="demo-mid demo-mid--mac">
+            <p class="demo-cap" id="mac-cap"><span class="demo-cap-name">Library on Mac</span> <span class="demo-cap-hint">Best on a larger screen.</span></p>
+            <span class="demo-tools" id="mac-tools" hidden>
+              <button class="demo-restart" id="mac-show" type="button" aria-pressed="false"><span class="u">Show what's clickable</span></button>
+              <button class="demo-restart" id="mac-restart" type="button" hidden><span class="u">Restart</span></button>
+            </span>
+          </div>
         </div>
       </div>
       <div class="mac-copy" data-reveal>
