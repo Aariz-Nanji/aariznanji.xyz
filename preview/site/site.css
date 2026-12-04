@@ -1498,6 +1498,38 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
     box-shadow var(--dur-theme) var(--ease) !important;
 }
 
+/* Short holds (site.js): a wrapper a little taller than its block, and the
+   block sticky inside it. The extra room is a spacer, not padding. */
+.hold.is-held::after { content: ""; display: block; height: var(--hold-len, 0px); }
+.hold.is-held > .hold-pin { position: sticky; top: var(--hold-top, 96px); }
+.pre.in.scrub[data-rv="wave"] .wave-sig,
+.pre.in.scrub[data-rv="wave"] .wave-gap,
+.pre.in.scrub[data-rv="wave"] .wave-note,
+.pre.in.scrub[data-rv="wave"] .wave-cap { animation-play-state: paused; }
+
+/* "Slow down": a small pill at the bottom of the window. Never takes a tap. */
+.slow-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  padding: 7px 14px;
+  border: 1px solid var(--color-text-primary);
+  border-radius: 999px;
+  background: var(--color-background-primary);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s;
+}
+.slow-pill b { margin-right: 8px; font-weight: 500; color: var(--color-text-primary); }
+.slow-pill.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s; }
+
 /* ---------- Reduced motion: opacity only ---------- */
 
 @media (prefers-reduced-motion: reduce) {
