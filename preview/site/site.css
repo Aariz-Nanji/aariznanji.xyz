@@ -580,7 +580,8 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 
 @media (min-width: 768px) {
   /* From here the phone is sized by the window's height, so the whole screen
-     and its caption fit under the nav while the stage is held. */
+     and its caption fit under the nav at once. The stage is not pinned: the
+     tour above it (tour.css) is the section's one pin. */
   .demo-hold { --ph: clamp(430px, calc(100svh - 214px), 620px); --block-h: calc(var(--ph) + 86px); }
   .phones { align-items: flex-start; gap: 5.13%; height: calc(var(--ph) + 24px); padding-bottom: 0; overflow: hidden; }
   .phone--main { flex: 0 0 auto; width: auto; height: var(--ph); border-radius: 14.1% / 6.5%; box-shadow: var(--shadow-phone); }
@@ -591,16 +592,6 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   /* Whole phones: a little smaller than the centre one, sitting on the same
      baseline, so nothing is cropped by the stage. */
   .phone--side { display: block; flex: 0 0 auto; height: calc(var(--ph) * .9); margin-top: calc(var(--ph) * .1); border-radius: 14.3% / 6.6%; }
-}
-
-/* The hold: the stage stays under the nav for a little extra scrolling, then
-   moves on. Plain position: sticky, so the wheel, touch, keyboard, scrollbar
-   and anchor links all behave as usual. Not on phones, not in short windows. */
-@media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  /* The extra room is a spacer, not padding: a sticky box only travels
-     inside its parent's content box. */
-  .js .demo-hold::after { content: ""; display: block; height: clamp(220px, 50svh, 440px); }
-  .js .demo-pin { position: sticky; top: max(calc(var(--nav-h) + 16px), calc((100svh - var(--block-h)) / 2)); }
 }
 
 /* ---------- Live demos (phone and Mac) ---------- */

@@ -17,7 +17,8 @@ var MOTION = {
 
 // Slow scroll. A hard wheel or trackpad flick is held to a calm speed while
 // there are animations ahead that have not played yet. Touch, keyboard, the
-// scrollbar and link jumps are never slowed. Set SLOW_SCROLL to false to turn
+// scrollbar and link jumps are never slowed, and nothing is slowed while the
+// Murmur section is on screen: its tour (tour.js) follows the scroll directly. Set SLOW_SCROLL to false to turn
 // the whole thing off (the governor, the short holds and the "Slow down" pill).
 var SLOW_SCROLL = true;
 var SLOW_SCROLL_CAP = 1.5;        // fastest governed scroll, in viewport heights per second
@@ -336,7 +337,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       holds.push(h);
       return h;
     };
-    add(document.querySelector('#murmur .murmur-top'), [0.5, 0.3]);
     add(document.querySelector('#leadership > .split'), [0.5, 0.3]);
     var ah = add(document.querySelector('#about > .split'), [0.6, 0.3]);
     if (ah) ah.fill = true;
@@ -362,6 +362,14 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
   var tryMeShowing = function () { return false; };
   (function () {
     if (!SLOW_SCROLL) return;
+    // Never in the Murmur section: the tour there is driven by the scroll
+    // itself, and the demos want an unhindered wheel.
+    var murmurEl = document.getElementById('murmur');
+    var inMurmur = function () {
+      if (!murmurEl) return false;
+      var r = murmurEl.getBoundingClientRect();
+      return r.top < (window.innerHeight || root.clientHeight) && r.bottom > 0;
+    };
     var maxSeen = window.pageYOffset || 0;
     var backlog = 0, gy = 0, raf = 0, lastT = 0, clampHits = [];
     var somethingAhead = function () { return pendingReveals() > 0 || holdsLeft(); };
@@ -383,7 +391,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       var dt = Math.min(50, Math.max(1, t - lastT));
       lastT = t;
       var y = window.pageYOffset || root.scrollTop || 0;
-      if (Math.abs(y - gy) > 3) { stop(); return; }           // something else moved the page: step aside
+      if (Math.abs(y - gy) > 3 || inMurmur()) { stop(); return; }   // something else moved the page, or the Murmur section has arrived: step aside
       var vh = window.innerHeight || root.clientHeight;
       var cap = (unfinishedHold() ? SLOW_SCROLL_HOLD_CAP : SLOW_SCROLL_CAP) * vh * dt / 1000;
       var step = Math.min(backlog, cap, Math.max(0.6, backlog * (1 - Math.exp(-dt / 110))));
@@ -404,6 +412,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       var dy = e.deltaY;
       if (e.deltaMode === 1) dy *= 18; else if (e.deltaMode === 2) dy *= (window.innerHeight || 800);
       if (dy <= 0 || Math.abs(e.deltaX) > Math.abs(dy)) { if (backlog) stop(); return; }
+      if (inMurmur()) { if (backlog) stop(); return; }
       var y = window.pageYOffset || root.scrollTop || 0;
       var vh = window.innerHeight || root.clientHeight;
       var maxY = Math.max(root.scrollHeight, document.body.scrollHeight) - vh;
@@ -440,7 +449,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     function overlaps(a, b) { return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom); }
     function slowDown() {
       var now = performance.now();
-      if (reduced() || shown >= SLOW.most || now - lastShown < SLOW.gap || tryMeShowing() || !somethingAhead()) return;
+      if (reduced() || shown >= SLOW.most || now - lastShown < SLOW.gap || tryMeShowing() || inMurmur() || !somethingAhead()) return;
       if (!pill) {
         pill = document.createElement('div');
         pill.className = 'slow-pill';
@@ -1351,13 +1360,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     var hintOver = sessionFlag('demo-used');
     var rebobbed = false, seenY = null, lastY = window.pageYOffset || 0, nudgeTick = false;
     tryMeShowing = function () { return hintOn; };
-    if (hold && pin) {
-      var demoHold = { wrap: hold, pin: pin, done: false, stuck: true,
-        top: function () { return parseFloat(window.getComputedStyle(pin).top) || 0; },
-        isDone: function (raw) { return raw >= 1 || phone.used; } };
-      Object.defineProperty(demoHold, 'on', { get: function () { return !reduced() && window.getComputedStyle(pin).position === 'sticky'; } });
-      holds.push(demoHold);
-    }
     hintDone = function () {
       hintOver = true;
       sessionFlag('demo-used', true);

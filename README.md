@@ -15,7 +15,7 @@ A private section for looking at work in progress from any device.
 | `/preview/designs/` | Viewer for artboards exported from the Paper file |
 | `/preview/motion/` | The motion lab: the ten approved motions |
 | `/preview/animation-test/` | Smooth-scroll trial: a copy of `preview/site/` code with a mode switcher (`proto-config.js`, `smooth-scroll.js`). Uses the images in `preview/site/assets/`. Not part of the site; goes with the rest of `preview/` |
-| `/preview/3d-test/` | 3D phone trial: one pinned stage where the scroll turns a CSS 3D phone through Murmur (`3d.css`, `3d.js`). Uses `preview/site/site.css` and the images in `preview/site/assets/`. Not part of the site; goes with the rest of `preview/` |
+| `/preview/3d-test/` | 3D phone trial: one pinned stage where the scroll turns a CSS 3D phone through Murmur (its own `3d.css`, `3d.js` for the page around it). The tour itself is the site's `preview/site/tour.css` and `tour.js`, plus `site.css` and the images in `preview/site/assets/`. Not part of the site; goes with the rest of `preview/` |
 | `/preview/site/` | The v3 landing page, built with its motions. Self-contained (relative paths only): launching it is moving the contents of `preview/site/` to the repo root |
 
 To update the designs, export the artboards from Paper as PNG and save them as
