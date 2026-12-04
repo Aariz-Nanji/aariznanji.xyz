@@ -14,6 +14,7 @@ A private section for looking at work in progress from any device.
 | `/preview/` | Hub with links to the pages below |
 | `/preview/designs/` | Viewer for artboards exported from the Paper file |
 | `/preview/motion/` | The motion lab: the ten approved motions |
+| `/preview/animation-test/` | Smooth-scroll trial: a copy of `preview/site/` code with a mode switcher (`proto-config.js`, `smooth-scroll.js`). Uses the images in `preview/site/assets/`. Not part of the site; goes with the rest of `preview/` |
 | `/preview/site/` | The v3 landing page, built with its motions. Self-contained (relative paths only): launching it is moving the contents of `preview/site/` to the repo root |
 
 To update the designs, export the artboards from Paper as PNG and save them as
@@ -37,7 +38,7 @@ To change the password: `vercel env rm PREVIEW_PASSWORD production`, then
 
 Remove all of these together:
 
-1. the `preview/` folder
+1. the `preview/` folder (move `preview/site/` to the root first; `preview/animation-test/` is a trial and is deleted with the rest)
 2. `middleware.js`
 3. the two `/preview` entries in `vercel.json`
 4. the `Disallow: /preview/` line in `robots.txt`
