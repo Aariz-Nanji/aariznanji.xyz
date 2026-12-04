@@ -1434,12 +1434,14 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
   }
 
   /* ---- The two side phones: short sequences that play by themselves once
-     they are in view, then rest on their last frame until Replay is pressed.
-     One clock drives each: it only advances while the phone is on screen and
-     the tab is visible, and it stops for good at the end. ---- */
+     they are in view and then loop: play, rest on the last frame, start
+     again. One clock drives each: it only advances while the phone is on
+     screen and the tab is visible. Under reduced motion they stay on the
+     last frame. ---- */
+  var SEQ_REST = 1500;   // the pause on the last frame before a sequence starts again
   var seqs = [];
   function makeSeq(o) {
-    var s = { state: 'idle', t: 0, idx: 0, raf: 0, last: 0, vis: false, ready: false, built: false, host: o.host };
+    var s = { state: 'idle', t: 0, idx: 0, raf: 0, last: 0, vis: false, ready: false, built: false, rested: false, loops: 0, host: o.host };
     function cancel() { if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; } }
     function finish() {
       cancel();
@@ -1447,7 +1449,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       s.t = o.dur;
       o.final();
       o.host.classList.remove('is-playing');
-      if (o.btn) o.btn.hidden = false;
     }
     function loop(now) {
       s.raf = 0;
@@ -1456,8 +1457,9 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       s.last = now;
       if (dt > 0) s.t += Math.min(dt, 120);
       while (s.idx < o.steps.length && o.steps[s.idx].at <= s.t) { o.steps[s.idx].run(); s.idx += 1; }
-      if (o.frame) o.frame(s.t);
-      if (s.t >= o.dur) { finish(); return; }
+      if (s.t < o.dur) { if (o.frame) o.frame(s.t); }
+      else if (!s.rested) { s.rested = true; s.loops += 1; o.final(); }
+      if (s.t >= o.dur + SEQ_REST) { begin(); }
       s.raf = requestAnimationFrame(loop);
     }
     function resume() {
@@ -1465,11 +1467,15 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       s.last = performance.now();
       s.raf = requestAnimationFrame(loop);
     }
-    function start() {
-      cancel();
+    function begin() {
       s.t = 0;
       s.idx = 0;
+      s.rested = false;
       o.reset();
+    }
+    function start() {
+      cancel();
+      begin();
       s.state = 'playing';
       o.host.classList.add('is-playing');
       resume();
@@ -1487,12 +1493,11 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       s.vis = v;
       if (!v) { cancel(); return; }
       if (!s.ready) return;
-      // Reduced motion: no autoplay, the last frame is shown and Replay is offered.
+      // Reduced motion: no autoplay, the last frame is shown.
       if (s.state === 'idle') { if (reduced()) finish(); else start(); }
       else resume();
     };
     s.snapshot = o.snapshot;
-    if (o.btn) o.btn.addEventListener('click', function () { if (s.ready) { s.vis = true; start(); } });
     seqs.push(s);
     return s;
   }
@@ -1532,7 +1537,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       };
       makeSeq({
         host: sideL,
-        btn: document.querySelector('#seq-bar-left .seq-replay'),
         dur: T.end,
         build: function (ready) {
           fitApp(sideL);
@@ -1629,7 +1633,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       };
       makeSeq({
         host: sideR,
-        btn: document.querySelector('#seq-bar-right .seq-replay'),
         dur: T.end,
         build: function (ready) {
           fitApp(sideR);

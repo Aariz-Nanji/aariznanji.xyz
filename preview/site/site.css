@@ -588,7 +588,9 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 
 @media (min-width: 1024px) {
   .demo-hold { --ph: clamp(430px, min(calc(100svh - 214px), 56.4vw), 676px); }
-  .phone--side { display: block; flex: 0 0 auto; height: calc(var(--ph) * .9); margin-top: calc(var(--ph) * .2); border-radius: 14.3% / 6.6%; }
+  /* Whole phones: a little smaller than the centre one, sitting on the same
+     baseline, so nothing is cropped by the stage. */
+  .phone--side { display: block; flex: 0 0 auto; height: calc(var(--ph) * .9); margin-top: calc(var(--ph) * .1); border-radius: 14.3% / 6.6%; }
 }
 
 /* The hold: the stage stays under the nav for a little extra scrolling, then
@@ -817,11 +819,10 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .demo-restart[hidden] { display: none; }
 .demo-restart[aria-pressed="true"] > .u { background-size: 100% 1.5px; color: var(--color-accent); }
 
-/* The two side phones: a caption and Replay under each. */
+/* The two side phones: a caption under each. */
 .seq { position: relative; background: var(--color-murmur-ground); }
 .seq-bar { min-width: 0; font-size: 15px; line-height: 22px; color: var(--color-text-secondary); }
 .seq-cap { margin-right: 6px; }
-.seq-replay[hidden] { display: inline-block; visibility: hidden; }
 .seq-row { display: flex; justify-content: center; gap: 16px; padding-top: 40px; }
 .seq-row[hidden] { display: none; }
 .seq-col { flex: 1 1 0; min-width: 0; max-width: 280px; }
