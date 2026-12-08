@@ -147,21 +147,48 @@
 }
 /* The back: a camera plateau across the full width, three lenses in a
    triangle at one end, flash, sensor and microphone at the other, and the
-   glass panel below it. No maker's mark. */
-.p3d-plat {
+   glass panel below it. No maker's mark. The plateau is a raised block
+   (.p3d-bump, built by tour.js): --bd is how far it stands off the back and
+   --ld how far the lenses stand off it. On the back itself there is only its
+   contact shadow. */
+.p3d-plat-sh {
   position: absolute; left: .4em; right: .4em; top: .4em; height: 5.3em;
   border-radius: 1.32em;
+  box-shadow: 0 .12em .34em rgba(0, 0, 0, .5);
+}
+.p3d-bump {
+  --bd: .34em;
+  --ld: .16em;
+  inset: .03em;
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2 + .5px));
+  transform-style: preserve-3d;
+}
+.p3d-bump > * { position: absolute; }
+.p3d-plat, .p3d-plat-s { left: .4em; right: .4em; top: .4em; height: 5.3em; border-radius: 1.32em; }
+.p3d-plat-s { background: var(--p3d-edge); }
+.p3d-plat-s:first-child { background: var(--p3d-side); }
+.p3d-plat-s.is-rim { background: var(--p3d-edge-hi); }
+.p3d-plat {
   background: linear-gradient(180deg, var(--p3d-body-2), var(--p3d-body));
-  box-shadow: inset 0 0 0 1px var(--p3d-glass-line), 0 .1em .22em rgba(0, 0, 0, .45);
+  box-shadow: inset 0 0 0 1px var(--p3d-glass-line), inset 0 0 0 .05em var(--p3d-edge);
 }
+.p3d-plat-w { background: linear-gradient(90deg, var(--p3d-side), var(--p3d-edge) 30%, var(--p3d-edge) 80%, var(--p3d-edge-hi)); }
+.p3d-plat-w--l, .p3d-plat-w--r { top: 1.72em; height: 2.66em; width: var(--bd); }
+.p3d-plat-w--l { left: calc(.4em - var(--bd) / 2); }
+.p3d-plat-w--r { right: calc(.4em - var(--bd) / 2); }
+.p3d-plat-w--t, .p3d-plat-w--b {
+  left: 1.72em; right: 1.72em; height: var(--bd);
+  background: linear-gradient(180deg, var(--p3d-side), var(--p3d-edge) 30%, var(--p3d-edge) 80%, var(--p3d-edge-hi));
+}
+.p3d-plat-w--t { top: calc(.4em - var(--bd) / 2); }
+.p3d-plat-w--b { top: calc(5.7em - var(--bd) / 2); }
+.p3d-lens, .p3d-lens-s { width: 2.24em; height: 2.24em; border-radius: 50%; }
+.p3d-lens-s { background: var(--p3d-edge); box-shadow: 0 0 0 .16em var(--p3d-edge); }
+.p3d-lens-w { background: var(--p3d-edge); }
 .p3d-lens {
-  position: absolute; width: 2.24em; height: 2.24em; border-radius: 50%;
   background: radial-gradient(circle at 38% 34%, var(--p3d-lens-glint) 0 9%, transparent 10%), radial-gradient(circle, #1B2230 0 24%, var(--p3d-lens) 25% 62%, #1A1A1A 63%);
-  box-shadow: 0 0 0 .1em var(--p3d-body), 0 0 0 .16em var(--p3d-edge);
+  box-shadow: 0 0 0 .1em var(--p3d-body), 0 0 0 .16em var(--p3d-edge-hi);
 }
-.p3d-lens:nth-child(1) { left: .34em; top: .3em; }
-.p3d-lens:nth-child(2) { left: .34em; bottom: .3em; }
-.p3d-lens:nth-child(3) { left: 2.78em; top: 1.53em; }
 .p3d-dot { position: absolute; right: .95em; border-radius: 50%; }
 .p3d-dot--flash { top: .78em; width: .78em; height: .78em; margin-right: -.39em; background: radial-gradient(circle, #F1E7C8 0 38%, #B9B3A4 40%); box-shadow: 0 0 0 .05em var(--p3d-edge); }
 .p3d-dot--mic { top: 2.5em; width: .2em; height: .2em; margin-right: -.1em; background: var(--p3d-lens); }
