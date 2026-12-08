@@ -1,6 +1,6 @@
 // The Murmur tour. One pinned stage; the page scrolls natively and the scroll
 // position drives a CSS 3D phone. No library, no wheel handling. Used by
-// /preview/site/ and /preview/3d-test/.
+// the site root.
 (function () {
   'use strict';
 

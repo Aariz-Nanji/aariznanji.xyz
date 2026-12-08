@@ -1,6 +1,5 @@
 /* The Murmur tour: one pinned stage where the scroll position turns a CSS 3D
-   phone through the app. Tokens, nav and type come from site.css. Used by
-   /preview/site/ and /preview/3d-test/. Numbers that set the pace are in
+   phone through the app. Tokens, nav and type come from site.css. Numbers that set the pace are in
    tour.js. */
 
 :root {

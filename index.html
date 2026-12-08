@@ -4,13 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aariz Nanji</title>
-<meta name="description" content="Grade 10 student who builds with AI. Head of Content at Vizible, TKS Innovator, and builder of Murmur, an AI notetaker for students.">
+<meta name="description" content="Aariz Nanji is a grade 10 student who builds with AI. Head of Content at Vizible, TKS Innovator, and builder of Murmur, an AI notetaker for students.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aariz Nanji">
-<meta property="og:description" content="Grade 10 student who builds with AI. Head of Content at Vizible, TKS Innovator, and builder of Murmur, an AI notetaker for students.">
+<meta property="og:description" content="Aariz Nanji is a grade 10 student who builds with AI. Head of Content at Vizible, TKS Innovator, and builder of Murmur, an AI notetaker for students.">
 <meta property="og:url" content="https://aariznanji.xyz/">
+<meta property="og:site_name" content="Aariz Nanji">
+<meta property="og:image" content="https://aariznanji.xyz/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aariz Nanji, a grade 10 who builds with AI.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aariz Nanji">
+<meta name="twitter:description" content="Aariz Nanji is a grade 10 student who builds with AI. Head of Content at Vizible, TKS Innovator, and builder of Murmur, an AI notetaker for students.">
+<meta name="twitter:image" content="https://aariznanji.xyz/assets/og.png">
+<link rel="canonical" href="https://aariznanji.xyz/">
 <meta name="theme-color" content="#FDFDFC">
-<link rel="icon" href="../site/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>
 /* Theme before first paint: the saved choice, otherwise the system setting. */
 (function () {
@@ -28,12 +38,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=r11t2">
-<script src="proto-config.js?v=t2"></script>
-<script src="murmur-app.js?v=r11" defer></script>
-<script src="murmur-mac.js?v=r11" defer></script>
-<script src="site.js?v=r11t2" defer></script>
-<script src="smooth-scroll.js?v=t2" defer></script>
+<link rel="stylesheet" href="site.css?v=r13">
+<link rel="stylesheet" href="tour.css?v=r13">
+<script src="murmur-app.js?v=r13" defer></script>
+<script src="murmur-mac.js?v=r13" defer></script>
+<script src="site.js?v=r13" defer></script>
+<script src="tour.js?v=r13" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -115,7 +125,7 @@
       <div class="murmur-head">
         <div class="murmur-intro" data-reveal>
           <div class="murmur-name">
-            <img class="murmur-icon" src="../site/assets/murmur-icon.png" width="256" height="256" alt="Murmur app icon: four rounded bars on a teal tile">
+            <img class="murmur-icon" src="assets/murmur-icon.png" width="256" height="256" alt="Murmur app icon: four rounded bars on a teal tile">
             <h2 class="murmur-title" id="murmur-title">Murmur</h2>
           </div>
           <p class="murmur-pitch">Record a lecture on your iPhone, transcribe it on the device, and get structured notes. Plus a macOS companion for dictation and online classes.</p>
@@ -139,19 +149,74 @@
       </dl>
     </div>
 
+    <!-- The tour. One pinned stage; the scroll position turns the phone (tour.js). -->
+    <div class="t3-tour" id="tour" role="group" aria-label="A tour of Murmur on a phone">
+      <div class="t3-pin">
+        <div class="t3-copy">
+          <p class="t3-count" aria-hidden="true"><span id="t3-n">01</span> / 07</p>
+          <ol class="t3-caps" id="t3-caps">
+            <li class="t3-cap"><h3 class="t3-cap-t">Folders, search, export</h3><p class="t3-cap-d">Folders per course, search, and export to Google Drive.</p></li>
+            <li class="t3-cap"><h3 class="t3-cap-t">Tap Record.</h3><p class="t3-cap-d">Works in a lecture hall with no signal.</p></li>
+            <li class="t3-cap"><h3 class="t3-cap-t">A Mark button</h3><p class="t3-cap-d">Pins moments like “this will be on the exam”, with the quote around them.</p></li>
+            <li class="t3-cap"><h3 class="t3-cap-t">Records with the screen locked</h3><p class="t3-cap-d">Start and stop from the Action Button, Control Center or the Live Activity.</p></li>
+            <li class="t3-cap"><h3 class="t3-cap-t">Transcribes on the phone</h3><p class="t3-cap-d">Parakeet TDT v3 and Whisper on Apple’s Neural Engine. No upload and no internet needed.</p></li>
+            <li class="t3-cap"><h3 class="t3-cap-t">Notes match the subject</h3><p class="t3-cap-d">Math gets results, worked examples and likely exam questions. History gets a timeline, causes and effects, and the people involved.</p></li>
+            <li class="t3-cap"><h3 class="t3-cap-t">Syncs only the transcript</h3><p class="t3-cap-d">Never the audio. A backend writes the notes: summary, outline, action items.</p></li>
+          </ol>
+          <div class="t3-bar" aria-hidden="true"><i id="t3-bar"></i></div>
+        </div>
+        <div class="t3-stage" id="t3-stage" aria-hidden="true">
+          <div class="t3-shadow" id="t3-shadow"></div>
+          <div class="p3d" id="p3d">
+            <div class="p3d-back">
+              <div class="p3d-plat"><i class="p3d-lens"></i><i class="p3d-lens"></i><i class="p3d-lens"></i><i class="p3d-dot p3d-dot--flash"></i><i class="p3d-dot p3d-dot--mic"></i><i class="p3d-dot p3d-dot--lidar"></i></div>
+              <div class="p3d-panel"></div>
+            </div>
+            <div class="p3d-front">
+              <div class="p3d-screen" id="p3d-screen" data-on="library">
+                <img class="p3d-img is-on" data-s="library" src="assets/demo-library.webp" width="786" height="1704" decoding="async" alt="">
+                <img class="p3d-img" data-s="recording" src="assets/demo-recording.webp" width="786" height="1704" decoding="async" alt="">
+                <img class="p3d-img" data-s="lock" src="assets/murmur-lock.webp" width="786" height="1704" decoding="async" alt="">
+                <img class="p3d-img" data-s="processing" src="assets/demo-processing.webp" width="786" height="1704" decoding="async" alt="">
+                <img class="p3d-img" data-s="note" src="assets/demo-note.webp" width="786" height="1704" decoding="async" alt="">
+                <img class="p3d-img" data-s="transcript" src="assets/demo-transcript.webp" width="786" height="1704" decoding="async" alt="">
+                <div class="p3d-wave p3d-wave--rec" data-s="recording" data-bars="40"></div>
+                <div class="p3d-wave p3d-wave--lock" data-s="lock" data-bars="36"></div>
+                <div class="p3d-tap" id="p3d-tap"></div>
+                <div class="p3d-isle"></div>
+              </div>
+              <div class="p3d-sheen" id="p3d-sheen"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reduced motion, or no JavaScript: the same beats as a plain sequence. -->
+    <div class="t3-plain" role="group" aria-label="Murmur, step by step">
+      <ol class="t3-steps">
+        <li><img src="assets/demo-library.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur’s library of lectures"><div><h3 class="t3-cap-t">Folders, search, export</h3><p class="t3-cap-d">Folders per course, search, and export to Google Drive.</p></div></li>
+        <li><img src="assets/demo-recording.webp" width="786" height="1704" loading="lazy" decoding="async" alt="A lecture being recorded, with a Mark button"><div><h3 class="t3-cap-t">A Mark button</h3><p class="t3-cap-d">Pins moments like “this will be on the exam”, with the quote around them.</p></div></li>
+        <li><img src="assets/murmur-lock.webp" width="786" height="1704" loading="lazy" decoding="async" alt="The recording continuing on the lock screen"><div><h3 class="t3-cap-t">Records with the screen locked</h3><p class="t3-cap-d">Start and stop from the Action Button, Control Center or the Live Activity.</p></div></li>
+        <li><img src="assets/demo-processing.webp" width="786" height="1704" loading="lazy" decoding="async" alt="A finished lecture: saved, transcribed on the phone, and its notes being written"><div><h3 class="t3-cap-t">Transcribes on the phone</h3><p class="t3-cap-d">Parakeet TDT v3 and Whisper on Apple’s Neural Engine. No upload and no internet needed.</p></div></li>
+        <li><img src="assets/demo-note.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Finished notes for a linear algebra lecture"><div><h3 class="t3-cap-t">Notes match the subject</h3><p class="t3-cap-d">Math gets results, worked examples and likely exam questions. History gets a timeline, causes and effects, and the people involved.</p></div></li>
+        <li><img src="assets/demo-transcript.webp" width="786" height="1704" loading="lazy" decoding="async" alt="The transcript of the same lecture"><div><h3 class="t3-cap-t">Syncs only the transcript</h3><p class="t3-cap-d">Never the audio. A backend writes the notes: summary, outline, action items.</p></div></li>
+      </ol>
+    </div>
+
     <div class="demo-hold" id="demo">
       <div class="demo-pin">
         <div class="phones" data-reveal-group>
           <figure class="phone phone--side seq" id="side-left">
-            <img class="seq-still" src="../site/assets/murmur-lock.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on the iPhone Lock Screen: a recording running as a Live Activity, with a timer, a waveform and a Mark button">
+            <img class="seq-still" src="assets/murmur-lock.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on the iPhone Lock Screen: a recording running as a Live Activity, with a timer, a waveform and a Mark button">
           </figure>
           <div class="phone-clip">
             <div class="phone phone--main demo" id="phone-demo">
-              <img class="demo-first" src="../site/assets/demo-library.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on iPhone: the lecture library, with lecture cards and a Record button">
+              <img class="demo-first" src="assets/demo-library.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on iPhone: the lecture library, with lecture cards and a Record button">
             </div>
           </div>
           <figure class="phone phone--side seq" id="side-right">
-            <img class="seq-still" src="../site/assets/demo-note.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results">
+            <img class="seq-still" src="assets/demo-note.webp" width="786" height="1704" loading="lazy" decoding="async" alt="Murmur on iPhone: structured notes for a lecture, with a summary, a marked quote and results">
           </figure>
         </div>
         <div class="demo-bar" id="phone-bar">
@@ -187,7 +252,7 @@
     <div class="mac">
       <div class="mac-demo" data-reveal>
         <div class="mac-shot demo" id="mac-demo">
-          <picture class="demo-first"><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="../site/assets/mac-library-dark.webp" width="1600" height="1000"><img src="../site/assets/mac-library.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Murmur on Mac: the lecture library, with folders in a sidebar and a grid of lecture cards"></picture>
+          <picture class="demo-first"><source data-theme-src="dark" media="(prefers-color-scheme: dark)" srcset="assets/mac-library-dark.webp" width="1600" height="1000"><img src="assets/mac-library.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Murmur on Mac: the lecture library, with folders in a sidebar and a grid of lecture cards"></picture>
         </div>
         <div class="demo-bar" id="mac-bar">
           <div class="demo-mid demo-mid--mac">
