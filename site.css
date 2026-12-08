@@ -782,6 +782,57 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .demo-hint.on.bob { animation: hint-bob .9s var(--ease) .8s 2; }
 @keyframes hint-bob { 0%, 100% { translate: 0 0; } 45% { translate: 0 -5px; } }
 
+/* "This demo is interactive": a small note in the gap above a live demo. It
+   sits outside the demo, so it never covers a control; only its close button
+   takes a tap. */
+.demo-hold, .mac-demo { position: relative; }
+.demo-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 16px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 3px 4px 3px 14px;
+  border: 1px solid var(--color-text-primary);
+  border-radius: 999px;
+  background: var(--color-background-primary);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s;
+}
+.demo-note.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s; }
+.demo-note-text { display: flex; align-items: baseline; gap: 8px; margin: 0; min-width: 0; }
+.demo-note-text::before { content: ""; align-self: center; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+.demo-note-text b { font-weight: 500; color: var(--color-text-primary); }
+.demo-note-x {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color .3s var(--ease), background-color .3s var(--ease);
+}
+.demo-note-x:hover { color: var(--color-text-primary); background-color: var(--color-hover); }
+@media (max-width: 379px) { .demo-note-text span { display: none; } }
+
 /* Caption under a demo: where you are, and what to try. */
 .demo-bar { display: none; }
 .js .demo-bar { display: flex; align-items: flex-start; gap: 24px; padding-top: 14px; min-height: 84px; }
@@ -1710,5 +1761,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .lk-wave b, .rec-wave b { transition: none; }
   .demo-hint, .demo-hint.on { transform: none; transition: opacity .3s linear, visibility 0s; }
   .demo-hint.on.bob { animation: none; }
+  .demo-note, .demo-note.on { transform: translate(-50%, 0); transition: opacity .3s linear, visibility 0s; }
+  .demo-note-x { transition: none; }
   .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 }

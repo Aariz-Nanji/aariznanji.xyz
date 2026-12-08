@@ -931,6 +931,138 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     } catch (e) { return false; }
   }
 
+  /* ---- "This demo is interactive": a small note that sits just above a live
+     demo, in the gap over it, so it never covers a control. It arrives when
+     the demo comes into view, stays long enough to read, and goes on the first
+     use of the demo, on its own close button, or when its time is up. Once a
+     visit for each demo; if it was scrolled away before it could be read it
+     gets one more go. The words are put in as it shows, so a screen reader
+     announces them politely. ---- */
+  var NOTE = { settle: 400, stay: 9000, read: 1500, lead: 1600 };
+  function makeNote(o) {
+    var host = o.host, anchor = o.anchor;
+    if (!host || !anchor) return null;
+    var done = sessionFlag(o.key);
+    var box = document.createElement('div');
+    box.className = 'demo-note';
+    var text = document.createElement('p');
+    text.className = 'demo-note-text';
+    text.setAttribute('role', 'status');
+    text.setAttribute('aria-live', 'polite');
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'demo-note-x';
+    x.setAttribute('aria-label', 'Dismiss this note');
+    x.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>';
+    box.appendChild(text);
+    box.appendChild(x);
+    host.insertBefore(box, host.firstChild);
+
+    var on = false, shownAt = 0, again = true, waitId = 0, stayId = 0, clearId = 0, held = false, tick = false;
+    var finish = function () {
+      done = true;
+      sessionFlag(o.key, true);
+    };
+    var hide = function () {
+      clearTimeout(stayId);
+      stayId = 0;
+      if (!on) return;
+      var hadFocus = box.contains(document.activeElement);
+      on = false;
+      box.classList.remove('on');
+      clearId = setTimeout(function () { text.textContent = ''; }, 600);
+      if (hadFocus && o.returnTo && !o.returnTo.hidden && o.returnTo.offsetParent) o.returnTo.focus({ preventScroll: true });
+    };
+    var dismiss = function () {
+      clearTimeout(waitId);
+      waitId = 0;
+      finish();
+      hide();
+    };
+    var arm = function () {
+      clearTimeout(stayId);
+      stayId = setTimeout(function () {
+        if (held) { arm(); return; }
+        dismiss();
+      }, NOTE.stay);
+    };
+    var inView = function () {
+      if (o.live && !o.live()) return false;
+      var rv = anchor.closest('.pre');
+      if (rv && !rv.classList.contains('in')) return false;
+      var h = window.innerHeight || root.clientHeight;
+      var r = anchor.getBoundingClientRect();
+      var navH = nav ? nav.offsetHeight : 64;
+      // Its own slot must be clear of the nav, and enough of the demo on screen to act on.
+      return r.height > 0 && r.top - 56 > navH + 4 && r.top + Math.min(200, r.height * 0.3) < h;
+    };
+    var show = function () {
+      waitId = 0;
+      if (done || on || !inView() || (o.used && o.used())) return;
+      clearTimeout(clearId);
+      text.innerHTML = '<b>' + o.title() + '</b> <span>' + VERB + ' around the app</span>';
+      on = true;
+      shownAt = performance.now();
+      sessionFlag(o.key + '-seen', true);
+      void box.offsetWidth;
+      box.classList.add('on');
+      arm();
+    };
+    var check = function () {
+      tick = false;
+      if (done) return;
+      if (o.used && o.used()) { dismiss(); return; }
+      var see = inView();
+      if (on) {
+        if (see) return;
+        // Scrolled away. If there was no time to read it, it may come back once.
+        if (again && performance.now() - shownAt < NOTE.read) again = false;
+        else finish();
+        hide();
+        return;
+      }
+      if (!see) { clearTimeout(waitId); waitId = 0; return; }
+      if (!waitId) waitId = setTimeout(show, NOTE.settle);
+    };
+    var ask = function () {
+      if (tick || done) return;
+      tick = true;
+      requestAnimationFrame(check);
+    };
+    x.addEventListener('click', dismiss);
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') dismiss(); });
+    box.addEventListener('pointerenter', function () { held = true; });
+    box.addEventListener('pointerleave', function () { held = false; });
+    box.addEventListener('focusin', function () { held = true; });
+    box.addEventListener('focusout', function () { held = false; });
+    // Any use of the demo, or of the buttons under it, and the note has done its job.
+    (o.uses || [anchor]).forEach(function (n) {
+      if (!n) return;
+      n.addEventListener('pointerdown', dismiss, true);
+      n.addEventListener('keydown', function (e) { if (e.key !== 'Tab' && e.key !== 'Shift') dismiss(); }, true);
+      n.addEventListener('click', dismiss, true);
+    });
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    window.addEventListener('load', ask);
+    /* A reveal can finish without a scroll: look again for a while. */
+    var looks = 0, lookId = setInterval(function () {
+      looks += 1;
+      if (done || looks > 40) { clearInterval(lookId); return; }
+      ask();
+    }, 500);
+    ask();
+    return {
+      showing: function () { return on; },
+      /* How long the phone's "Try me" should hold back so the two arrive in turn. */
+      lead: function () {
+        if (waitId) return NOTE.settle + NOTE.lead;
+        return on ? Math.max(0, NOTE.lead - (performance.now() - shownAt)) : 0;
+      },
+      dismiss: dismiss
+    };
+  }
+
   function makeDemo(el, cfg, capEl, opts) {
     opts = opts || {};
     var wrap = document.createElement('div');
@@ -1289,6 +1421,17 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       }
     });
     phoneEl.appendChild(hint);
+    /* The note above the phone. It says the demo is live; "Try me" then points
+       at where to start, a beat later, so the two never arrive at once. */
+    var phoneNote = makeNote({
+      key: 'note-phone',
+      host: document.getElementById('demo'),
+      anchor: phoneEl,
+      uses: [phoneEl, document.getElementById('phone-bar')],
+      returnTo: showBtn,
+      used: function () { return sessionFlag('demo-used'); },
+      title: function () { return 'This demo is interactive'; }
+    });
     if (app) {
       app.bind(phone);
       phoneEl.querySelector('.demo-screens').appendChild(app.overlay);
@@ -1373,6 +1516,8 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     var showHint = function () {
       hintTimer = 0;
       if (hintOver || phone.used || hintOn || phone.current() !== 'library' || !recordInView()) return;
+      var lead = phoneNote ? phoneNote.lead() : 0;
+      if (lead > 0) { hintTimer = setTimeout(showHint, lead + 20); return; }
       hintShows += 1;
       try { sessionStorage.setItem('demo-hints', String(hintShows)); } catch (e) {}
       hintOn = true;
@@ -1732,6 +1877,16 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     var macRestart = document.getElementById('mac-restart');
     var macMq = window.matchMedia ? window.matchMedia('(min-width: 768px)') : null;
     var macApp = null, macShowing = false;
+    /* The same note for the Mac window, once, and only where the window is live. */
+    makeNote({
+      key: 'note-mac',
+      host: macEl.parentNode,
+      anchor: macEl,
+      uses: [macEl, document.getElementById('mac-bar')],
+      returnTo: macShow,
+      live: function () { return macEl.classList.contains('is-live'); },
+      title: function () { return sessionFlag('note-phone-seen') ? 'This one is interactive too' : 'This demo is interactive'; }
+    });
     var macFit = function () {
       var w = macEl.clientWidth;
       if (w) macEl.style.setProperty('--mk', (w / 1280).toFixed(5));
