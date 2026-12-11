@@ -445,10 +445,10 @@ var MOTION = {
       var capNotes = document.getElementById('hw-cap-notes');
       var statusEl = document.getElementById('hw-status');
       var BASE_D = sig ? sig.getAttribute('d') : '';
-      // Exact vertex coordinates matching Paper artboard 01B (viewBox 0 0 492 68).
+      // Smooth curved peaks with a gentle bell amplitude envelope (viewBox 0 0 492 68).
       var PTS = [
-        [0, 34], [22, 34], [30, 23], [40, 47], [50, 11], [61, 59],
-        [71, 5], [82, 51], [92, 19], [102, 43], [111, 29], [119, 39], [145, 39]
+        [0, 34], [18, 34], [29, 26], [40, 44], [51, 16], [62, 54],
+        [72, 10], [83, 49], [94, 21], [104, 42], [114, 29], [124, 36], [133, 34], [145, 34]
       ];
       // Progressively enhance the static SVG into an interactive slider only when JS runs.
       hwEl.setAttribute('role', 'slider');
@@ -471,6 +471,7 @@ var MOTION = {
       var pulseRaf = 0;
       var settleRaf = 0;
       var phase = 0;
+      var energy = 0;
 
       function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
       function describe(p) {
@@ -488,21 +489,28 @@ var MOTION = {
         if (settleRaf) { cancelAnimationFrame(settleRaf); settleRaf = 0; }
         if (wasPlaying) clearStatus();
       }
-      function buildWavePath(p, ph, live) {
-        if (!live || reduced()) return BASE_D;
+      function buildWavePath(p, ph, amp) {
+        if (amp <= 0.001 || reduced()) return BASE_D;
         var focusX = clamp(p * 1.45, 0, 1) * 145;
-        var parts = ['M0 34'];
-        for (var i = 1; i < PTS.length; i++) {
+        var ys = [];
+        for (var i = 0; i < PTS.length; i++) {
           var x = PTS[i][0], baseY = PTS[i][1];
           var y = baseY;
           if (i >= 2 && i <= 11) {
             var dy = baseY - 34;
             var dx = x - focusX;
-            var env = Math.exp(-(dx * dx) / 1100);
-            var mod = 1 + env * 0.28 * Math.cos(ph + i * 0.65);
-            y = clamp(34 + dy * mod, 3, 65);
+            var env = Math.exp(-(dx * dx) / 1400);
+            var mod = 1 + amp * env * 0.22 * Math.cos(ph + i * 0.6);
+            y = clamp(34 + dy * mod, 4, 64);
           }
-          parts.push('L' + x + ' ' + y.toFixed(1));
+          ys.push(y);
+        }
+        var parts = ['M' + PTS[0][0] + ' ' + ys[0].toFixed(1)];
+        for (var j = 0; j < PTS.length - 1; j++) {
+          var x1 = PTS[j][0], y1 = ys[j];
+          var x2 = PTS[j + 1][0], y2 = ys[j + 1];
+          var mx = (x2 - x1) * 0.46;
+          parts.push('C' + (x1 + mx).toFixed(1) + ' ' + y1.toFixed(1) + ' ' + (x2 - mx).toFixed(1) + ' ' + y2.toFixed(1) + ' ' + x2 + ' ' + y2.toFixed(1));
         }
         return parts.join(' ');
       }
@@ -514,7 +522,7 @@ var MOTION = {
         if (announce && statusEl) statusEl.textContent = describe(progress);
         hwEl.classList.toggle('is-active', active);
 
-        if (sig) sig.setAttribute('d', buildWavePath(progress, phase, active));
+        if (sig) sig.setAttribute('d', buildWavePath(progress, phase, energy));
         if (gap) gap.style.strokeDashoffset = (active && !reduced()) ? (-progress * 32).toFixed(1) : '';
 
         var spans = [[0.20, 0.36], [0.42, 0.36], [0.62, 0.38]];
@@ -538,27 +546,32 @@ var MOTION = {
       }
       function settleToRest() {
         stopAnims();
-        if (reduced() || Math.abs(1 - progress) < 0.01) {
+        if (reduced() || (Math.abs(1 - progress) < 0.01 && energy <= 0.01)) {
           active = false;
+          energy = 0;
           render(1, false);
           return;
         }
         var from = progress;
+        var fromEnergy = energy;
+        var fromPhase = phase;
         var t0 = performance.now();
-        var dur = 360;
+        var dur = 420;
         var step = function (now) {
           if (reduced()) {
             settleRaf = 0;
             active = false;
+            energy = 0;
             render(1, false);
             return;
           }
           var u = clamp((now - t0) / dur, 0, 1);
           var ease = 1 - Math.pow(1 - u, 3);
-          phase += 0.14;
+          energy = fromEnergy * (1 - ease);
+          phase = fromPhase + ease * 1.4;
           render(from + (1 - from) * ease, false);
           if (u < 1) { settleRaf = requestAnimationFrame(step); }
-          else { settleRaf = 0; active = false; render(1, false); }
+          else { settleRaf = 0; active = false; energy = 0; render(1, false); }
         };
         settleRaf = requestAnimationFrame(step);
       }
@@ -566,6 +579,7 @@ var MOTION = {
         stopAnims();
         if (reduced()) {
           active = true;
+          energy = 0;
           var next = progress >= 0.8 ? 0 : progress < 0.4 ? 0.5 : 1;
           render(next, true);
           return;
@@ -578,19 +592,22 @@ var MOTION = {
           if (reduced()) {
             pulseRaf = 0;
             active = document.activeElement === hwEl;
+            energy = 0;
             render(1, false);
             clearStatus();
             return;
           }
           var u = clamp((now - t0) / dur, 0, 1);
-          var ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-          phase = u * Math.PI * 5;
+          var ease = 0.5 - 0.5 * Math.cos(Math.PI * u);
+          energy = Math.sin(Math.PI * u);
+          phase = u * Math.PI * 3.5;
           render(ease, false);
           if (u < 1) {
             pulseRaf = requestAnimationFrame(step);
           } else {
             pulseRaf = 0;
             active = document.activeElement === hwEl;
+            energy = 0;
             render(1, !!announce);
           }
         };
@@ -602,6 +619,7 @@ var MOTION = {
           if (!reduced()) return;
           var wasAnim = !!(pulseRaf || settleRaf);
           stopAnims();
+          energy = 0;
           if (wasAnim) {
             active = document.activeElement === hwEl;
             render(1, false);
@@ -624,22 +642,28 @@ var MOTION = {
         downProgress = progress;
         if (hwEl.setPointerCapture) { try { hwEl.setPointerCapture(e.pointerId); } catch (err) {} }
         if (!reduced()) {
-          phase += 0.25;
-          render(pointerToP(e), false);
+          var p = pointerToP(e);
+          energy = 1;
+          phase = p * Math.PI * 3.5;
+          render(p, false);
         }
       });
       hwEl.addEventListener('pointermove', function (e) {
         if (dragging) {
           if (Math.abs(e.clientX - downX) > 6) moved = true;
           if (moved || !reduced()) {
-            phase += 0.22;
-            render(pointerToP(e), false);
+            var p = pointerToP(e);
+            energy = reduced() ? 0 : 1;
+            phase = p * Math.PI * 3.5;
+            render(p, false);
           }
         } else if (e.pointerType === 'mouse' && !pulseRaf) {
           stopAnims();
           active = true;
-          phase += 0.16;
-          render(pointerToP(e), false);
+          var hp = pointerToP(e);
+          energy = reduced() ? 0 : 1;
+          phase = hp * Math.PI * 3.5;
+          render(hp, false);
         }
       });
       var endDrag = function (e) {
@@ -665,6 +689,7 @@ var MOTION = {
       hwEl.addEventListener('blur', function () {
         if (!dragging && !pulseRaf) {
           active = false;
+          energy = 0;
           clearStatus();
           render(progress, false);
         }
@@ -672,13 +697,17 @@ var MOTION = {
       hwEl.addEventListener('keydown', function (e) {
         var step = 0.1;
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-          e.preventDefault(); stopAnims(); active = true; phase += 0.5; render(progress + step, true);
+          e.preventDefault(); stopAnims(); active = true;
+          var nr = clamp(progress + step, 0, 1);
+          energy = reduced() ? 0 : 0.7; phase = nr * Math.PI * 3.5; render(nr, true);
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-          e.preventDefault(); stopAnims(); active = true; phase -= 0.5; render(progress - step, true);
+          e.preventDefault(); stopAnims(); active = true;
+          var nl = clamp(progress - step, 0, 1);
+          energy = reduced() ? 0 : 0.7; phase = nl * Math.PI * 3.5; render(nl, true);
         } else if (e.key === 'Home') {
-          e.preventDefault(); stopAnims(); active = true; render(0, true);
+          e.preventDefault(); stopAnims(); active = true; energy = 0; render(0, true);
         } else if (e.key === 'End') {
-          e.preventDefault(); stopAnims(); active = true; render(1, true);
+          e.preventDefault(); stopAnims(); active = true; energy = 0; render(1, true);
         } else if (e.key === ' ' || e.key === 'Enter') {
           e.preventDefault(); playPulse(true);
         }
