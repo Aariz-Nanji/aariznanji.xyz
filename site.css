@@ -73,7 +73,7 @@
   --color-accent-tint: var(--color-pigment-periwinkle-tint);
   --color-selection: var(--color-pigment-periwinkle-tint);
   --color-selection-text: var(--color-charcoal);
-  --color-status-error: #DF3232;
+  --color-status-error: #DA3030;
   --color-status-success: #1D853E;
   --color-status-info: #1375A0;
   --color-nav-solid: rgba(253, 253, 252, .96);
@@ -137,7 +137,7 @@
   --color-selection: var(--color-pigment-periwinkle-light);
   --color-selection-text: var(--color-night);
   /* Dark status tokens lightened for >= 7:1 contrast on Night (#161514). */
-  --color-status-error: #F87171;
+  --color-status-error: #FA8080;
   --color-status-success: #4ADE80;
   --color-status-info: #60A5FA;
   --color-nav-solid: rgba(22, 21, 20, .96);
@@ -168,7 +168,7 @@
     --color-accent-tint: var(--color-pigment-periwinkle-light);
     --color-selection: var(--color-pigment-periwinkle-light);
     --color-selection-text: var(--color-night);
-    --color-status-error: #F87171;
+    --color-status-error: #FA8080;
     --color-status-success: #4ADE80;
     --color-status-info: #60A5FA;
     --color-nav-solid: rgba(22, 21, 20, .96);
@@ -561,6 +561,9 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
   line-height: 1.05;
   font-weight: 300;
   letter-spacing: -0.02em;
+}
+@media (max-width: 389.98px) {
+  .murmur-title { font-size: 48px; }
 }
 .murmur-pitch { font-size: clamp(20px, calc(18.5px + .381vw), 24px); line-height: 1.45; }
 
