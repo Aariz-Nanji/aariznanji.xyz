@@ -38,12 +38,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400;500&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=r23">
-<link rel="stylesheet" href="tour.css?v=r23">
-<script src="murmur-app.js?v=r23" defer></script>
-<script src="murmur-mac.js?v=r23" defer></script>
-<script src="site.js?v=r23" defer></script>
-<script src="tour.js?v=r23" defer></script>
+<link rel="stylesheet" href="site.css?v=r24">
+<link rel="stylesheet" href="tour.css?v=r24">
+<script src="murmur-app.js?v=r24" defer></script>
+<script src="murmur-mac.js?v=r24" defer></script>
+<script src="site.js?v=r24" defer></script>
+<script src="tour.js?v=r24" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -89,6 +89,7 @@
   <!-- Hero -->
   <section class="hero wrap" id="top" aria-labelledby="hero-name">
     <div class="hero-head">
+      <p class="hero-status follow" style="--d:0"><span class="hero-dot" aria-hidden="true"></span><span>Markham, ON · Grade 10 · <span class="wide-only">Building </span>Murmur</span></p>
       <h1 class="hero-name" id="hero-name"><span class="w" style="--i:0">Aariz</span> <span class="w" style="--i:1">Nanji,</span> <span class="w" style="--i:2">a</span> <span class="nb"><span class="w" style="--i:3">grade</span> <span class="w" style="--i:4">10</span></span> <span class="w" style="--i:5">who</span> <span class="accent"><span class="w" style="--i:6">builds</span> <span class="w" style="--i:7">with</span> <span class="w" style="--i:8">AI.</span></span></h1>
     </div>
     <div class="hero-foot">
@@ -110,12 +111,43 @@
           </div>
         </div>
       </div>
-      <ul class="rows hero-now follow" style="--d:2" aria-label="Right now">
-        <li class="row row--pair"><span class="row-k">Head of Content</span><span class="row-v">Vizible</span></li>
-        <li class="row row--pair"><span class="row-k">Innovator</span><span class="row-v">The Knowledge Society</span></li>
-        <li class="row row--pair"><span class="row-k">Building Murmur</span><span class="row-v">AI notetaker<span class="wide-only"> for students</span></span></li>
-        <li class="row row--pair"><span class="row-k">Provincial Qualifier</span><span class="row-v">DECA Ontario</span></li>
-      </ul>
+      <div class="hero-wave follow" style="--d:2" role="region" aria-label="Murmur status and interactive waveform">
+        <div class="hw-head">
+          <div class="hw-id">
+            <img class="hw-icon" src="assets/murmur-icon.png" width="28" height="28" alt="">
+            <div class="hw-titles">
+              <span class="hw-name">Murmur</span>
+              <span class="hw-state">Actively building</span>
+            </div>
+          </div>
+          <a class="hw-jump" href="#murmur">
+            <span class="u">#murmur</span>
+            <svg class="arrow arrow--down" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+        <div class="hw-stage">
+          <div class="hw-interactive" id="hero-wave" role="slider" tabindex="0" aria-label="Murmur pipeline: scrub or press Space to turn lecture audio into structured notes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100% — structured notes ready">
+            <svg class="hw-svg" viewBox="0 0 492 68" aria-hidden="true">
+              <path class="hw-sig" id="hw-sig" d="M0 34h22l8-11 10 24 10-36 11 48 10-54 11 46 10-32 10 24 9-14 8 10h26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="hw-gap" id="hw-gap" d="M168 34h42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 7"/>
+              <path class="hw-note" id="hw-n0" pathLength="1" d="M236 16h256" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path class="hw-note" id="hw-n1" pathLength="1" d="M236 34h204" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path class="hw-note" id="hw-n2" pathLength="1" d="M236 52h148" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <line class="hw-cursor" id="hw-cursor" x1="492" y1="8" x2="492" y2="60" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="hw-caps" aria-hidden="true">
+            <span class="hw-cap" id="hw-cap-audio">Lecture audio</span>
+            <span class="hw-cap" id="hw-cap-notes">Structured notes</span>
+          </div>
+          <span class="sr-only" id="hw-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="hw-meta">
+          <span>iOS 17+ &amp; Mac</span>
+          <span>Offline<span class="wide-only"> on-device</span></span>
+          <span><span class="wide-only">Open source · MIT</span><span class="narrow-only">MIT Open Source</span></span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -125,6 +157,7 @@
     <div class="murmur-top">
       <div class="murmur-head">
         <div class="murmur-intro" data-reveal>
+          <p class="sec-eyebrow"><span class="accent">01</span> / 06 — Murmur</p>
           <div class="murmur-name">
             <img class="murmur-icon" src="assets/murmur-icon.png" width="256" height="256" alt="Murmur app icon: four rounded bars on a teal tile">
             <h2 class="murmur-title" id="murmur-title">Murmur</h2>
@@ -143,7 +176,7 @@
         </figure>
       </div>
       <dl class="facts" data-reveal-group>
-        <div class="fact"><dt>Status</dt><dd>Actively building</dd></div>
+        <div class="fact"><dt>Status</dt><dd class="accent">Actively building</dd></div>
         <div class="fact"><dt>Licence</dt><dd>Open source, MIT</dd></div>
         <div class="fact"><dt>Runs on</dt><dd>iPhone (iOS 17+) and Mac</dd></div>
         <div class="fact"><dt>Transcribes</dt><dd><span class="wide-only">On the phone, no internet needed</span><span class="narrow-only">On the phone, offline</span></dd></div>
@@ -291,22 +324,40 @@
   <section class="section wrap" id="experience" aria-labelledby="experience-title">
     <div class="rule" data-reveal="rule"></div>
     <div class="split split--section">
-      <h2 class="h-section split-rail" id="experience-title" data-reveal>Where I work and learn</h2>
+      <div class="split-rail" data-reveal>
+        <p class="sec-eyebrow"><span class="accent">02</span> / 06 — Experience</p>
+        <h2 class="h-section" id="experience-title">Where I work and learn</h2>
+      </div>
       <ul class="rows rows--exp" data-reveal-group>
-        <li class="row row--exp">
+        <li class="row row--exp row--vizible">
           <div class="exp-head"><span class="row-t">Vizible</span><span class="exp-role">Head of Content</span></div>
-          <div class="exp-meta"><span class="exp-when">Feb 2026 – Present</span><span class="exp-where">Remote</span></div>
-          <p class="row-d">An AEO startup that helps businesses get found and cited by AI search tools. I create content for client brands, led a full website redesign from planning through launch, and ran UI overhauls for layout, usability and visual consistency.</p>
+          <div class="exp-meta"><span class="exp-when">Feb 2026 – <span class="accent exp-present">Present</span></span><span class="exp-where">Remote</span></div>
+          <div class="exp-body">
+            <p class="row-d">An AEO startup that helps businesses get found and cited by AI search tools. I create content for client brands, led a full website redesign from planning through launch, and ran UI overhauls for layout, usability and visual consistency.</p>
+            <div class="vizible-proof">
+              <a class="proof-link" href="https://www.usevizible.com/" target="_blank" rel="noopener noreferrer">
+                <span class="proof-label"><span class="u">View redesigned site</span><svg class="arrow arrow--out" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="proof-url">usevizible.com</span>
+              </a>
+              <a class="proof-shot" href="https://www.usevizible.com/" target="_blank" rel="noopener noreferrer" aria-label="Preview of the redesigned Vizible website (opens usevizible.com)">
+                <img src="assets/vizible-site-dark.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Redesigned Vizible website in dark mode: Websites and products built for how customers choose now">
+              </a>
+            </div>
+          </div>
         </li>
         <li class="row row--exp">
           <div class="exp-head"><span class="row-t">The Knowledge Society</span><span class="exp-role">Innovator</span></div>
-          <div class="exp-meta"><span class="exp-when">Sep 2026 – Present</span></div>
-          <p class="row-d">A global innovation program for ambitious teens exploring emerging technologies. I'm building projects that apply AI to real problems, including Murmur.</p>
+          <div class="exp-meta"><span class="exp-when">Sep 2026 – <span class="accent exp-present">Present</span></span></div>
+          <div class="exp-body">
+            <p class="row-d">A global innovation program for ambitious teens exploring emerging technologies. I'm building projects that apply AI to real problems, including Murmur.</p>
+          </div>
         </li>
         <li class="row row--exp">
           <div class="exp-head"><span class="row-t">Spirit of Math Schools</span><span class="exp-role">Assistant Teacher</span></div>
           <div class="exp-meta"><span class="exp-when">Sep 2025 – Jun 2026</span><span class="exp-where">Markham, ON</span></div>
-          <p class="row-d">Supported instructors teaching advanced math to elementary and middle school students. Helped students one-on-one with problem-solving and kept classes running smoothly.</p>
+          <div class="exp-body">
+            <p class="row-d">Supported instructors teaching advanced math to elementary and middle school students. Helped students one-on-one with problem-solving and kept classes running smoothly.</p>
+          </div>
         </li>
       </ul>
     </div>
@@ -316,29 +367,62 @@
   <section class="section wrap" id="leadership" aria-labelledby="leadership-title">
     <div class="rule" data-reveal="rule"></div>
     <div class="split split--section">
-      <h2 class="h-section split-rail" id="leadership-title" data-reveal>Showing up every week since 2017</h2>
+      <div class="split-rail" data-reveal>
+        <p class="sec-eyebrow"><span class="accent">03</span> / 06 — Leadership</p>
+        <h2 class="h-section" id="leadership-title">Showing up every week since 2017</h2>
+      </div>
       <ul class="rows rows--lead" data-reveal-group>
         <li class="row row--lead">
-          <span class="lead-year">2017</span>
-          <div class="lead-body"><span class="row-t">Junior Team Lead, community volunteer program</span><span class="row-d">Volunteered every week since 2017. I now lead and coordinate the younger volunteers. Markham, ON.</span></div>
+          <div class="lead-when">
+            <span class="lead-year">2017</span>
+            <span class="lead-sub">2017 – <span class="accent">Present</span></span>
+          </div>
+          <div class="lead-body">
+            <span class="row-t">Junior Team Lead, community volunteer program</span>
+            <div class="lead-copy">
+              <p class="row-d">Volunteered every week since 2017. I now lead and coordinate the younger volunteers.</p>
+              <span class="lead-loc">Markham, ON</span>
+            </div>
+          </div>
         </li>
         <li class="row row--lead">
-          <span class="lead-year">2026</span>
-          <div class="lead-body"><span class="row-t">DECA Ontario Provincial Qualifier</span><span class="row-d">Qualified for the provincial conference through regional competition.</span></div>
+          <div class="lead-when">
+            <span class="lead-year">2026</span>
+            <span class="lead-sub">Provincials</span>
+          </div>
+          <div class="lead-body">
+            <span class="row-t">DECA Ontario Provincial Qualifier</span>
+            <div class="lead-copy">
+              <p class="row-d">Qualified for the provincial conference through regional competition.</p>
+              <span class="lead-loc">Ontario</span>
+            </div>
+          </div>
         </li>
         <li class="row row--lead">
-          <span class="lead-year">2029</span>
-          <div class="lead-body"><span class="row-t">Pierre Elliott Trudeau High School</span><span class="row-d">High School Diploma, expected June 2029. In Grade 10 now. Markham, ON.</span></div>
+          <div class="lead-when">
+            <span class="lead-year">2029</span>
+            <span class="lead-sub">Expected Jun</span>
+          </div>
+          <div class="lead-body">
+            <span class="row-t">Pierre Elliott Trudeau High School</span>
+            <div class="lead-copy">
+              <p class="row-d">High School Diploma, expected June 2029. In Grade 10 now.</p>
+              <span class="lead-loc">Grade 10 · Markham, ON</span>
+            </div>
+          </div>
         </li>
       </ul>
     </div>
   </section>
 
   <!-- Skills -->
-  <section class="section wrap" id="skills" aria-labelledby="skills-title">
+  <section class="section section--skills wrap" id="skills" aria-labelledby="skills-title">
     <div class="rule" data-reveal="rule"></div>
-    <div class="split split--section">
-      <h2 class="h-section split-rail" id="skills-title" data-reveal>What I work with</h2>
+    <div class="skills-band">
+      <div class="skills-head" data-reveal>
+        <p class="sec-eyebrow"><span class="accent">04</span> / 06 — Skills</p>
+        <h2 class="h-section skills-title" id="skills-title">What I work with</h2>
+      </div>
       <div class="skills" data-reveal-group>
         <div class="skill-col">
           <h3 class="skill-k">Design and product</h3>
@@ -363,24 +447,21 @@
   <!-- About -->
   <section class="section wrap" id="about" aria-labelledby="about-title">
     <div class="rule" data-reveal="rule"></div>
-    <div class="split split--section">
-      <h2 class="h-section split-rail about-title" id="about-title" data-reveal>About</h2>
-      <div class="about">
-        <p class="about-statement" id="fill">I'm a Grade 10 student at Pierre Elliott Trudeau HS in Markham who builds with AI.</p>
-        <div class="about-cols" data-reveal-group>
-          <div class="about-col">
-            <p>I'm Head of Content at Vizible, an AEO (Answer Engine Optimization) startup that helps businesses show up in AI search tools like ChatGPT and Perplexity. I create content for clients, and I've led UI overhauls and a full website redesign.</p>
-            <p>I'm also building Murmur, an AI notetaker for students. You record a lecture on your iPhone, it transcribes on the phone with no internet needed, and you get structured notes tailored to the subject: worked examples for math, a timeline for history.</p>
-          </div>
-          <div class="about-col">
-            <p>I design mostly through AI agents: I prototype interfaces fast, test them, and iterate until they work.</p>
-            <p>Outside of that, I'm an Innovator at The Knowledge Society (TKS), I compete in DECA (Provincial qualifier), and I lead younger volunteers in my community every week. I was also an assistant teacher at Spirit of Math.</p>
-          </div>
+    <div class="about">
+      <div class="about-top" data-reveal>
+        <div class="about-meta">
+          <h2 class="sec-eyebrow" id="about-title"><span class="accent">05</span> / 06 — About</h2>
+          <span class="sec-eyebrow about-place">Markham, Ontario</span>
         </div>
-        <div class="off" data-reveal>
-          <h3 class="off-k">Off the clock</h3>
-          <p class="off-v">When I'm not building, I'm playing soccer, or now and then some video games.</p>
-        </div>
+        <p class="about-statement">I’m a Grade 10 student at Pierre Elliott Trudeau HS in Markham who builds with AI.</p>
+      </div>
+      <div class="about-cols" data-reveal-group>
+        <p class="about-col">I design mostly through AI agents: I prototype interfaces fast, test them, and iterate until they work.</p>
+        <p class="about-col">Outside of building software and client sites, I compete in DECA, lead younger volunteers in my community every week, and previously worked as an assistant teacher at Spirit of Math.</p>
+      </div>
+      <div class="off" data-reveal>
+        <h3 class="off-k">Off the clock</h3>
+        <p class="off-v">When I’m not building, I’m playing soccer, or now and then some video games.</p>
       </div>
     </div>
   </section>
@@ -391,6 +472,7 @@
     <div class="contact">
       <div class="contact-main" data-reveal>
         <div class="contact-head">
+          <p class="sec-eyebrow"><span class="accent">06</span> / 06 — Contact</p>
           <h2 class="contact-title" id="contact-title">Get in touch</h2>
           <p class="contact-lede">Email is the fastest way to reach me.</p>
         </div>

@@ -8,9 +8,7 @@ var MOTION = {
   beatBlock: 150,     // after a heading or block starts, before the next thing
   beatRow: 90,        // between rows and columns that arrive together
   maxLag: 1200,       // nothing waits in the queue longer than this
-  settle: 3400,       // after its delay, an element is returned to plain markup
-  fillStart: 0.82,    // About statement starts filling when its top reaches this share of the viewport height
-  fillEnd: 0.4        // and is fully inked when its centre reaches this share
+  settle: 3400        // after its delay, an element is returned to plain markup
 };
 
 (function () {
@@ -408,45 +406,207 @@ var MOTION = {
     onSweep();
   }
 
-  /* ---- Scroll-fill on the About statement ---- */
-  var fill = document.getElementById('fill');
-  if (fill) {
-    var words = fill.textContent.trim().split(/\s+/);
-    fill.textContent = '';
-    words.forEach(function (word, i) {
-      var s = document.createElement('span');
-      s.className = 'w';
-      s.textContent = word;
-      fill.appendChild(s);
-      if (i < words.length - 1) fill.appendChild(document.createTextNode(' '));
-    });
-    var fillWords = fill.querySelectorAll('.w');
-    var fillTick = false;
-    var updateFill = function () {
-      fillTick = false;
-      if (reduced()) {
-        for (var j = 0; j < fillWords.length; j++) fillWords[j].classList.add('on');
-        return;
+  /* ---- Interactive Hero Waveform (Hero Variant B):
+     Scrub via pointer, touch, or keyboard (Arrows/Home/End), or tap/press
+     Space/Enter to run the lecture-audio-to-structured-notes pipeline.
+     Under reduced motion, stepping and Space/Enter switch static states with
+     no animation. ---- */
+  var hwEl = document.getElementById('hero-wave');
+  if (hwEl) {
+    (function () {
+      var sig = document.getElementById('hw-sig');
+      var gap = document.getElementById('hw-gap');
+      var notes = [
+        document.getElementById('hw-n0'),
+        document.getElementById('hw-n1'),
+        document.getElementById('hw-n2')
+      ];
+      var cursor = document.getElementById('hw-cursor');
+      var capAudio = document.getElementById('hw-cap-audio');
+      var capNotes = document.getElementById('hw-cap-notes');
+      var statusEl = document.getElementById('hw-status');
+      var BASE_D = sig ? sig.getAttribute('d') : '';
+      // Exact vertex coordinates matching Paper artboard 01B (viewBox 0 0 492 68).
+      var PTS = [
+        [0, 34], [22, 34], [30, 23], [40, 47], [50, 11], [61, 59],
+        [71, 5], [82, 51], [92, 19], [102, 43], [111, 29], [119, 39], [145, 39]
+      ];
+      var progress = 1;
+      var active = false;
+      var dragging = false;
+      var downX = 0;
+      var moved = false;
+      var pulseRaf = 0;
+      var settleRaf = 0;
+      var phase = 0;
+
+      function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+      function describe(p) {
+        var pct = Math.round(p * 100);
+        if (pct <= 20) return pct + '% \u2014 lecture audio captured';
+        if (pct < 80) return pct + '% \u2014 transcribing on-device';
+        return pct + '% \u2014 structured notes ready';
       }
-      var r = fill.getBoundingClientRect();
-      var h = window.innerHeight || root.clientHeight;
-      // Starts once the statement is properly in view and finishes as its centre
-      // reaches the upper-middle of the viewport.
-      var p = (h * MOTION.fillStart - r.top) / (h * (MOTION.fillStart - MOTION.fillEnd) + r.height * 0.5);
-      p = Math.max(0, Math.min(1, p));
-      var on = Math.round(p * fillWords.length);
-      for (var i = 0; i < fillWords.length; i++) fillWords[i].classList.toggle('on', i < on);
-    };
-    var onFillScroll = function () {
-      if (!fillTick) { fillTick = true; requestAnimationFrame(updateFill); }
-    };
-    window.addEventListener('scroll', onFillScroll, { passive: true });
-    window.addEventListener('resize', onFillScroll);
-    if (reduceMq) {
-      if (reduceMq.addEventListener) reduceMq.addEventListener('change', updateFill);
-      else if (reduceMq.addListener) reduceMq.addListener(updateFill);
-    }
-    updateFill();
+      function stopAnims() {
+        if (pulseRaf) { cancelAnimationFrame(pulseRaf); pulseRaf = 0; }
+        if (settleRaf) { cancelAnimationFrame(settleRaf); settleRaf = 0; }
+      }
+      function buildWavePath(p, ph, live) {
+        if (!live || reduced()) return BASE_D;
+        var focusX = clamp(p * 1.45, 0, 1) * 145;
+        var parts = ['M0 34'];
+        for (var i = 1; i < PTS.length; i++) {
+          var x = PTS[i][0], baseY = PTS[i][1];
+          var y = baseY;
+          if (i >= 2 && i <= 11) {
+            var dy = baseY - 34;
+            var dx = x - focusX;
+            var env = Math.exp(-(dx * dx) / 1100);
+            var mod = 1 + env * 0.28 * Math.cos(ph + i * 0.65);
+            y = clamp(34 + dy * mod, 3, 65);
+          }
+          parts.push('L' + x + ' ' + y.toFixed(1));
+        }
+        return parts.join(' ');
+      }
+      function render(p, announce) {
+        progress = clamp(p, 0, 1);
+        var pct = Math.round(progress * 100);
+        hwEl.setAttribute('aria-valuenow', String(pct));
+        hwEl.setAttribute('aria-valuetext', describe(progress));
+        if (announce && statusEl) statusEl.textContent = describe(progress);
+        hwEl.classList.toggle('is-active', active);
+
+        if (sig) sig.setAttribute('d', buildWavePath(progress, phase, active));
+        if (gap) gap.style.strokeDashoffset = (active && !reduced()) ? (-progress * 32).toFixed(1) : '';
+
+        var spans = [[0.20, 0.36], [0.42, 0.36], [0.62, 0.38]];
+        for (var i = 0; i < notes.length; i++) {
+          if (!notes[i]) continue;
+          var fill = clamp((progress - spans[i][0]) / spans[i][1], 0, 1);
+          notes[i].style.strokeDashoffset = (1 - fill).toFixed(3);
+        }
+        if (cursor) {
+          var cx = (progress * 492).toFixed(1);
+          cursor.setAttribute('x1', cx);
+          cursor.setAttribute('x2', cx);
+        }
+        if (capAudio) capAudio.classList.toggle('is-on', active && progress < 0.48);
+        if (capNotes) capNotes.classList.toggle('is-accent', active && progress >= 0.48);
+      }
+      function pointerToP(e) {
+        var r = hwEl.getBoundingClientRect();
+        if (!r.width) return progress;
+        return clamp((e.clientX - r.left) / r.width, 0, 1);
+      }
+      function settleToRest() {
+        stopAnims();
+        if (reduced() || Math.abs(1 - progress) < 0.01) {
+          active = false;
+          render(1, false);
+          return;
+        }
+        var from = progress;
+        var t0 = performance.now();
+        var dur = 360;
+        var step = function (now) {
+          var u = clamp((now - t0) / dur, 0, 1);
+          var ease = 1 - Math.pow(1 - u, 3);
+          phase += 0.14;
+          render(from + (1 - from) * ease, false);
+          if (u < 1) { settleRaf = requestAnimationFrame(step); }
+          else { settleRaf = 0; active = false; render(1, false); }
+        };
+        settleRaf = requestAnimationFrame(step);
+      }
+      function playPulse(announce) {
+        stopAnims();
+        if (reduced()) {
+          active = true;
+          var next = progress >= 0.8 ? 0 : progress < 0.4 ? 0.5 : 1;
+          render(next, true);
+          return;
+        }
+        active = true;
+        var t0 = performance.now();
+        var dur = 1250;
+        if (announce && statusEl) statusEl.textContent = 'Playing Murmur pipeline: lecture audio to structured notes.';
+        var step = function (now) {
+          var u = clamp((now - t0) / dur, 0, 1);
+          var ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          phase = u * Math.PI * 5;
+          render(ease, false);
+          if (u < 1) {
+            pulseRaf = requestAnimationFrame(step);
+          } else {
+            pulseRaf = 0;
+            active = document.activeElement === hwEl;
+            render(1, false);
+          }
+        };
+        pulseRaf = requestAnimationFrame(step);
+      }
+
+      hwEl.addEventListener('pointerdown', function (e) {
+        if (e.button && e.button !== 0) return;
+        stopAnims();
+        dragging = true;
+        active = true;
+        moved = false;
+        downX = e.clientX;
+        if (hwEl.setPointerCapture) { try { hwEl.setPointerCapture(e.pointerId); } catch (err) {} }
+        phase += 0.25;
+        render(pointerToP(e), false);
+      });
+      hwEl.addEventListener('pointermove', function (e) {
+        if (dragging) {
+          if (Math.abs(e.clientX - downX) > 6) moved = true;
+          phase += 0.22;
+          render(pointerToP(e), false);
+        } else if (e.pointerType === 'mouse' && !pulseRaf) {
+          stopAnims();
+          active = true;
+          phase += 0.16;
+          render(pointerToP(e), false);
+        }
+      });
+      var endDrag = function (e) {
+        if (!dragging) return;
+        dragging = false;
+        if (hwEl.releasePointerCapture) { try { hwEl.releasePointerCapture(e.pointerId); } catch (err) {} }
+        if (!moved) playPulse(true);
+      };
+      hwEl.addEventListener('pointerup', endDrag);
+      hwEl.addEventListener('pointercancel', function () { dragging = false; settleToRest(); });
+      hwEl.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse' && !dragging && !pulseRaf && document.activeElement !== hwEl) {
+          settleToRest();
+        }
+      });
+      hwEl.addEventListener('focus', function () {
+        active = true;
+        render(progress, false);
+      });
+      hwEl.addEventListener('blur', function () {
+        if (!dragging && !pulseRaf) { active = false; render(progress, false); }
+      });
+      hwEl.addEventListener('keydown', function (e) {
+        var step = 0.1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault(); stopAnims(); active = true; phase += 0.5; render(progress + step, true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault(); stopAnims(); active = true; phase -= 0.5; render(progress - step, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault(); stopAnims(); active = true; render(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault(); stopAnims(); active = true; render(1, true);
+        } else if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault(); playPulse(true);
+        }
+      });
+
+      render(1, false);
+    })();
   }
 
   /* ---- Live demos: the phone and the Mac window.
