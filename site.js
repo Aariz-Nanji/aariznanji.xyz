@@ -193,6 +193,8 @@ var MOTION = {
     menu.hidden = !open;
     if (menuBackdrop) menuBackdrop.hidden = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
+    // The page behind the open menu does not scroll (site.css, .menu-open).
+    root.classList.toggle('menu-open', open);
     if (open) {
       var first = menu.querySelector('a');
       if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
@@ -215,7 +217,17 @@ var MOTION = {
       if (!menu.hidden && navSlot && !navSlot.contains(e.target)) setMenu(false, false);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !menu.hidden) setMenu(false, true);
+      if (menu.hidden) return;
+      if (e.key === 'Escape') { setMenu(false, true); return; }
+      // Tab and Shift+Tab cycle through the menu button and the menu's links
+      // while it is open, so keyboard focus never lands on the page behind.
+      if (e.key !== 'Tab') return;
+      var stops = [menuBtn].concat(Array.prototype.slice.call(menu.querySelectorAll('a[href]')));
+      var at = stops.indexOf(document.activeElement);
+      var to = at === -1 ? (e.shiftKey ? stops.length - 1 : 0)
+        : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
+      e.preventDefault();
+      stops[to].focus();
     });
     window.addEventListener('resize', function () {
       if (!menu.hidden && window.innerWidth >= 900) setMenu(false, false);

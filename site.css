@@ -404,6 +404,8 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .menu-link {
   display: block;
   padding-block: 14px;
+/* While the mobile menu is open the page behind it stays put. */
+html.menu-open { overflow: hidden; overscroll-behavior: none; }
   border-top: 1px solid var(--color-stroke-rule);
   font-size: 18px;
   line-height: 27px;
