@@ -404,11 +404,11 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   border-bottom: 1px solid var(--color-stroke-strong);
 }
 .menu[hidden] { display: none; }
+/* While the mobile menu is open the page behind it stays put. */
+html.menu-open { overflow: hidden; overscroll-behavior: none; }
 .menu-link {
   display: block;
   padding-block: 14px;
-/* While the mobile menu is open the page behind it stays put. */
-html.menu-open { overflow: hidden; overscroll-behavior: none; }
   border-top: 1px solid var(--color-stroke-rule);
   font-size: 18px;
   line-height: 27px;
@@ -600,6 +600,16 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
 .phone--side { display: none; }
 .phones { align-items: flex-start; }
 .phone--main { flex: 0 0 auto; height: min(68svh, 560px); width: auto; max-width: 100%; border-radius: 14.8% / 6.8%; }
+/* On a phone the demo is sized to leave room under it for the caption and
+   both rows of controls (--bar-h, see the phone .demo-bar rules), so the
+   whole block fits under the nav at once and nothing below it is cut off. */
+@media (max-width: 767px) {
+  .demo-hold { --bar-h: 144px; }
+  .phone--main { height: clamp(300px, calc(100svh - var(--nav-h) - var(--bar-h) - 29px), 560px); }
+}
+@media (max-width: 399px) {
+  .demo-hold { --bar-h: 166px; }
+}
 
 @media (min-width: 768px) {
   /* From here the phone is sized by the window's height, so the whole screen
@@ -811,7 +821,14 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
   .demo-cap { min-height: 44px; }
   .demo-tools { gap: 0 24px; }
   .demo-restart { padding: 11px 0; margin-block: 0; }
+  /* Restart keeps its slot while hidden, so the controls never jump to a
+     second row (and push the bar down) partway through the demo. */
+  #phone-restart[hidden] { display: inline-block; visibility: hidden; }
   .seq-row { padding-top: 16px; }
+}
+@media (max-width: 399px) {
+  /* The longest captions run to three lines this narrow. */
+  #phone-bar .demo-cap { min-height: 66px; }
 }
 
 /* App overlays, drawn at the designs' own 393 x 852 points and scaled to fit. */
