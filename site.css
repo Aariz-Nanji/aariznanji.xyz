@@ -439,9 +439,6 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .row-d { color: var(--color-text-secondary); }
 
 @media (hover: hover) {
-  .row--feature:hover .row-t,
-  .row--exp:hover .exp-head .row-t,
-  .row--lead:hover .row-t,
   .row--link:hover .row-t { color: var(--color-accent); transform: translateX(12px); }
 }
 .row--link:focus-visible .row-t { color: var(--color-accent); }
@@ -1287,21 +1284,21 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .mm *, .mm *::before, .mm *::after { box-sizing: border-box; }
 .mm svg { display: block; flex-shrink: 0; }
 .mm .mt { position: relative; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mm .mt::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, calc(28px / var(--mk, 1))); height: max(100%, calc(28px / var(--mk, 1))); transform: translate(-50%, -50%); }
 .mm .mt:focus-visible, .mm .mm-input:focus-visible { outline: calc(2px / var(--mk, 1)) solid var(--mm-t); outline-offset: calc(2px / var(--mk, 1)); }
 .mm .mt:active { opacity: .8; }
 .mac-shot.show-hots .mm .mt, .mac-shot.show-hots .mm .mm-field { outline: calc(2.6px / var(--mk, 1)) solid var(--color-hot-show); outline-offset: calc(2px / var(--mk, 1)); }
 .mac-shot.show-hots .mm .mm-row, .mac-shot.show-hots .mm .mm-seg-b, .mac-shot.show-hots .mm .mm-prog-main { outline-offset: calc(-2px / var(--mk, 1)); }
 
-.mm-side { flex: 0 0 232px; display: flex; flex-direction: column; gap: 22px; height: 100%; padding: 16px 12px; background: var(--mm-side); }
-.mm-lights, .mm-solo { display: flex; gap: 8px; padding-inline: 6px; }
-.mm-solo { position: absolute; left: 12px; top: 16px; z-index: 2; }
-.mm .mm-light { width: 12px; height: 12px; border-radius: 6px; position: relative; }
-.mm .mm-light--r { background: #FF5F57; } .mm .mm-light--y { background: #FEBC2E; } .mm .mm-light--g { background: #28C840; }
+.mm-side { flex: 0 0 232px; display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 12px; background: var(--mm-side); }
+.mm-lights, .mm-solo { display: flex; gap: 0; padding-inline: 0; }
+.mm-solo { position: absolute; left: 12px; top: 8px; z-index: 2; }
+.mm .mm-light { display: flex; align-items: center; justify-content: center; width: calc(24px / var(--mk, 1)); height: calc(24px / var(--mk, 1)); border-radius: 6px; position: relative; }
+.mm .mm-light::after { content: ""; width: 12px; height: 12px; border-radius: 50%; }
+.mm .mm-light--r::after { background: #FF5F57; } .mm .mm-light--y::after { background: #FEBC2E; } .mm .mm-light--g::after { background: #28C840; }
 .mm-brand { padding: 4px 8px 0; font-size: 22px; line-height: 26px; font-weight: 500; }
-.mm-rows { display: flex; flex-direction: column; gap: 4px; }
+.mm-rows { display: flex; flex-direction: column; gap: 2px; }
 .mm-rows-h { padding: 0 8px 6px; color: var(--mm-t2); font-size: 13px; line-height: 16px; font-weight: 500; }
-.mm .mm-row { display: flex; align-items: center; gap: 10px; flex-shrink: 0; height: 34px; padding-inline: 8px; border-radius: 10px; font-size: 14px; line-height: 18px; }
+.mm .mm-row { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-height: max(34px, calc(24px / var(--mk, 1))); padding-inline: 8px; border-radius: 10px; font-size: 14px; line-height: 18px; }
 .mm .mm-row.is-on { background: var(--mm-on); font-weight: 500; }
 .mm-ic { display: flex; justify-content: center; flex: 0 0 18px; }
 .mm-dot { display: block; width: 12px; height: 12px; border-radius: 4px; }
@@ -1315,12 +1312,12 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .mm-foot span { color: var(--mm-t2); }
 
 .mm-home { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 22px; height: 100%; padding: 22px 32px 0; overflow: hidden; }
-.mm.is-wide .mm-home { padding-top: 40px; }
+.mm.is-wide .mm-home { padding-top: calc(16px + 24px / var(--mk, 1)); }
 .mm-head { display: flex; align-items: flex-end; gap: 12px; padding-top: 14px; }
 .mm-head-t { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; }
 .mm-h1 { font-size: 40px; line-height: 44px; letter-spacing: -.01em; }
 .mm-sub { color: var(--mm-t3); font-size: 15px; line-height: 20px; }
-.mm .mm-sbtn { display: flex; align-items: center; justify-content: center; flex: 0 0 40px; height: 40px; border-radius: 12px; background: var(--mm-chip); }
+.mm .mm-sbtn { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: max(40px, calc(24px / var(--mk, 1))); min-height: max(40px, calc(24px / var(--mk, 1))); border-radius: 12px; background: var(--mm-chip); }
 .mm-top { display: flex; gap: 12px; }
 .mm-prog { position: relative; flex: 1 1 0; min-width: 0; border: 2px dashed var(--mm-dash); border-radius: 12px; background: var(--mm-card); }
 :root[data-theme="dark"] .mm-prog { background: transparent; }
@@ -1336,7 +1333,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .mm-bars i.a { background: #8FCDBF; } .mm-bars i.b { background: #C893D6; } .mm-bars i.c { background: #E3CDEA; }
 .mm-prog-s { display: block; min-height: 26px; padding-top: 4px; color: var(--mm-t3); font-size: 13px; line-height: 18px; }
 .mm-prog--w .mm-prog-s { padding-right: 130px; }
-.mm .mm-chip { padding: 5px 12px; border-radius: 10px; background: var(--mm-chip); font-size: 13px; line-height: 16px; font-weight: 500; }
+.mm .mm-chip { display: inline-flex; align-items: center; justify-content: center; min-width: calc(24px / var(--mk, 1)); min-height: max(26px, calc(24px / var(--mk, 1))); padding: 5px 12px; border-radius: 10px; background: var(--mm-chip); font-size: 13px; line-height: 16px; font-weight: 500; }
 .mm .mm-prog-btn { position: absolute; right: 18px; bottom: 16px; }
 .mm-grid { display: flex; align-items: flex-start; gap: 12px; }
 .mm-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -1354,10 +1351,10 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .mm-card-m--only { gap: 8px; align-items: flex-start; color: var(--mm-t2); }
 .mm-tag { display: inline-block; padding: 3px 9px; border-radius: 8px; background: var(--mm-tag); color: #FFFFFF; font-size: 13px; line-height: 17px; font-weight: 500; }
 
-.mm-field { flex: 1 1 0; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 8px 0 16px; border-radius: 14px; background: var(--mm-chip); color: var(--mm-t); cursor: text; }
+.mm-field { flex: 1 1 0; display: flex; align-items: center; gap: 12px; min-height: max(52px, calc(24px / var(--mk, 1))); padding: 0 8px 0 16px; border-radius: 14px; background: var(--mm-chip); color: var(--mm-t); cursor: text; }
 .mm .mm-input { flex: 1 1 0; min-width: 0; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--mm-t); font: inherit; font-size: 18px; line-height: 24px; outline: none; }
 .mm .mm-input::placeholder { color: var(--mm-t2); opacity: 1; }
-.mm .mm-clear { display: flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 10px; }
+.mm .mm-clear { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: max(36px, calc(24px / var(--mk, 1))); min-height: max(36px, calc(24px / var(--mk, 1))); border-radius: 10px; }
 .mm-res { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
 .mm-res-n, .mm-none, .mm-more { color: var(--mm-t2); font-size: 13px; line-height: 17px; }
 .mm-none { font-size: 17px; line-height: 24px; color: var(--mm-t); }
@@ -1365,7 +1362,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 
 .mm-fv { flex: 1 1 0; min-width: 0; display: flex; height: 100%; }
 .mm-list { flex: 0 0 388px; display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 26px 16px 0 20px; border-right: 1px solid var(--mm-line); background: var(--mm-bg); overflow: hidden; }
-.mm.is-wide .mm-list { padding-top: 44px; }
+.mm.is-wide .mm-list { padding-top: calc(16px + 24px / var(--mk, 1)); }
 .mm-list-h { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
 .mm-h2 { font-size: 28px; line-height: 32px; }
 .mm-sub2 { color: var(--mm-t2); font-size: 13px; line-height: 17px; }
@@ -1380,11 +1377,11 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .mm-tagline .mm-tag { padding: 3px 8px; font-size: 12px; line-height: 16px; }
 .mm .mm-lc.is-sel { box-shadow: 0 0 0 3px var(--mm-bg), 0 0 0 5px var(--mm-t); }
 .mm-pane { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; height: 100%; background: var(--mm-pane); }
-.mm-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 64px; padding-inline: 20px; }
+.mm-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 auto; min-height: 64px; padding: 10px 20px; }
 .mm-seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--mm-seg); }
-.mm .mm-seg-b { padding: 7px 14px; border-radius: 9px; font-size: 13px; line-height: 16px; font-weight: 500; }
+.mm .mm-seg-b { display: inline-flex; align-items: center; justify-content: center; min-width: calc(24px / var(--mk, 1)); min-height: max(30px, calc(24px / var(--mk, 1))); padding: 7px 14px; border-radius: 9px; font-size: 13px; line-height: 16px; font-weight: 500; }
 .mm .mm-seg-b.is-on { background: var(--mm-segon); color: var(--mm-segont); }
-.mm .mm-regen { display: flex; align-items: center; height: 40px; padding-inline: 16px; border-radius: 12px; background: var(--mm-seg); font-size: 14px; line-height: 18px; font-weight: 500; }
+.mm .mm-regen { display: flex; align-items: center; min-width: calc(24px / var(--mk, 1)); min-height: max(40px, calc(24px / var(--mk, 1))); padding-inline: 16px; border-radius: 12px; background: var(--mm-seg); font-size: 14px; line-height: 18px; font-weight: 500; }
 .mm-read { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; width: 100%; max-width: 680px; padding: 20px 56px 0; overflow: hidden; }
 .mm-read > * { width: 100%; }
 .mm-read > .mm-chip { width: auto; margin-top: -12px; }
@@ -1610,29 +1607,6 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .wordmark-name { font-size: 216px; }
 }
 
-/* ---------- Cursor preview (fine pointers only) ---------- */
-
-.peek {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 40;
-  width: 176px;
-  aspect-ratio: 280 / 607;
-  overflow: hidden;
-  border: 1px solid var(--color-stroke-frame);
-  border-radius: 26px;
-  background: var(--color-surface-media);
-  box-shadow: var(--shadow-phone);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .25s var(--ease), visibility 0s linear .25s;
-  will-change: transform;
-}
-.peek.on { opacity: 1; visibility: visible; transition: opacity .25s var(--ease), visibility 0s; }
-.peek img { width: 100%; height: 100%; object-fit: cover; }
-
 /* ---------- Motion: entrances ----------
    Without JS, and above the fold, everything simply rests in place.
    .pre is only ever added by site.js to things that start below the fold. */
@@ -1718,8 +1692,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   .btn:active, .icon-btn:active { transform: none; }
   .btn:hover .arrow, .btn:hover .arrow--out, .row--link:hover .arrow { transform: none; }
   .row-t { transition: color .3s linear; }
-  .row--feature:hover .row-t, .row--exp:hover .exp-head .row-t,
-  .row--lead:hover .row-t, .row--link:hover .row-t { transform: none; }
+  .row--link:hover .row-t { transform: none; }
   .skip { transition: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   .demo-screen, .demo-screen.is-on { transform: none; transition: opacity .2s linear, visibility 0s; }
