@@ -403,14 +403,22 @@ var MOTION = {
     window.addEventListener('scroll', onSweep, { passive: true });
     window.addEventListener('resize', onSweep);
     window.addEventListener('load', onSweep);
-    // If keyboard focus lands inside a pending reveal (e.g. Vizible or Contact links),
-    // show it immediately so focus is never invisible.
+    // If keyboard focus lands inside any pending, queued, or animating reveal
+    // (e.g. Vizible or Contact links), settle it immediately so focus is never invisible.
     document.addEventListener('focusin', function (e) {
-      if (!pending.length || !e.target) return;
-      for (var i = pending.length - 1; i >= 0; i--) {
-        if (pending[i].el === e.target || (pending[i].el.contains && pending[i].el.contains(e.target))) {
-          snap(pending[i]);
+      var node = e.target && e.target.nodeType === 1 ? e.target : null;
+      while (node && node !== document.documentElement) {
+        if (node.classList && node.classList.contains('pre')) {
+          var u = byEl(node);
+          if (u) {
+            snap(u);
+          } else {
+            node.classList.remove('pre');
+            node.classList.remove('in');
+            node.style.removeProperty('--delay');
+          }
         }
+        node = node.parentNode;
       }
     });
     onSweep();

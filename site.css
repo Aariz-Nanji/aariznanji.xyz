@@ -1888,11 +1888,16 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
    waits below the fold, then .in with a --delay so that things arriving
    together play one after another: rule, heading, then rows. */
 .pre[data-rv="rise"] { opacity: 0; transform: translateY(16px); }
-.pre[data-rv="rise"]:focus-within { opacity: 1; transform: none; transition: none; }
 .pre.in[data-rv="rise"] {
   opacity: 1;
   transform: none;
   transition: opacity var(--dur-rise) var(--ease) var(--delay, 0ms), transform var(--dur-rise) var(--ease) var(--delay, 0ms);
+}
+.pre[data-rv="rise"]:focus-within,
+.pre.in[data-rv="rise"]:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 .pre[data-rv="rule"] { transform: scaleX(0); }
@@ -1937,6 +1942,7 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
   .hw-jump:hover .arrow--down, .proof-link:hover .arrow--out { transform: none; }
   .pre[data-rv="rise"], .pre[data-rv="wordmark"] .wordmark-name { transform: none; }
   .pre.in[data-rv="rise"], .pre.in[data-rv="wordmark"] .wordmark-name { transition: opacity .5s linear var(--delay, 0ms); }
+  .pre[data-rv="rise"]:focus-within, .pre.in[data-rv="rise"]:focus-within { opacity: 1; transition: none; }
   .pre[data-rv="rule"], .pre[data-rv="wordmark"] .wordmark-line { transform: none; opacity: 0; }
   .pre.in[data-rv="rule"] { opacity: 1; transition: opacity .5s linear var(--delay, 0ms); }
   .pre.in[data-rv="wordmark"] .wordmark-line { opacity: 1; transition: opacity .5s linear; transition-delay: calc(var(--delay, 0ms) + .3s); }
