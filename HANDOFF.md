@@ -25,7 +25,7 @@ plain static files, no build step, no libraries.
 
 - `index.html` revalidates on every load.
 - CSS and JS are loaded with `?v=rNN` and cached for a year (`immutable`).
-  **Bump the number in `index.html` on every CSS or JS change.** Currently `r22`.
+  **Bump the number in `index.html` on every CSS or JS change.** Currently `r23`.
 - Images under `/assets/` are cached for a day.
 - Incident: during one deploy a browser cached the *old* script under the *new*
   `?v=` address (it loaded while the deploy was switching). Fixed by bumping
@@ -176,7 +176,7 @@ environment variable, failing closed).
    bar underneath with mouse/touch wording.
 7. **Booking link:** the owner may make a cal.com or Calendly account; set `BOOKING_URL`.
 8. **Design system gaps:** `site.css` now defines accessible dark status
-   tokens (`#F87171`, `#4ADE80`, `#60A5FA`) and dark nav glass
+   tokens (`#FA8080`, `#4ADE80`, `#60A5FA`) and dark nav glass
    (`rgba(22, 21, 20, .78)` + subtle chalk border); Paper artboards still need
    syncing.
 9. **Empty image:** resolved — removed the unused `#peek` preview image and markup.
