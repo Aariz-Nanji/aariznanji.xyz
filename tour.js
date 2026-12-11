@@ -6,8 +6,8 @@
 
   /* ================= TUNABLE NUMBERS ================= */
   var TUNE = {
-    beatLen: 0.78,        // scroll per beat, in window heights (wide screens)
-    beatLenPhone: 0.6,    // and on narrow screens (a shorter pin)
+    beatLen: 0.36,        // scroll per beat, in window heights (wide screens)
+    beatLenPhone: 0.34,   // and on narrow screens (a shorter pin)
     smooth: 90,           // ms the phone takes to catch up with the scroll (0 = none)
     tilt: 1,              // multiplies every rotation (wide)
     tiltPhone: 0.55,      // same, narrow screens
@@ -225,7 +225,7 @@
       var o = inn * out;
       c.style.opacity = o.toFixed(3);
       c.style.transform = o >= 1 || o <= 0 ? '' : 'translateY(' + ((1 - inn) * 14 - (1 - out) * 14).toFixed(1) + 'px)';
-      c.style.visibility = o <= 0 ? 'hidden' : '';
+      c.classList.toggle('is-active', o > 0);
     });
     if (beat !== beatShown) { beatShown = beat; if (nEl) nEl.textContent = ('0' + (beat + 1)).slice(-2); }
     if (bar) bar.style.transform = 'scaleX(' + clamp(u / BEATS, 0, 1).toFixed(4) + ')';

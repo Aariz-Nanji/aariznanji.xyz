@@ -51,7 +51,8 @@
 .t3-copy { position: relative; max-width: 30em; }
 .t3-caps, .t3-steps { padding: 0; list-style: none; }
 .t3-caps { position: relative; margin-top: 20px; min-height: 12.5em; }
-.t3-cap { position: absolute; inset: 0 0 auto 0; opacity: 0; will-change: opacity, transform; }
+.t3-cap { position: absolute; inset: 0 0 auto 0; opacity: 0; pointer-events: none; will-change: opacity, transform; }
+.t3-cap:first-child, .t3-cap.is-active { pointer-events: auto; }
 .t3-cap:first-child { opacity: 1; }
 .t3-cap-t {
   font-family: var(--font-slab);
