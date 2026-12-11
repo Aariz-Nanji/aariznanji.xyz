@@ -25,7 +25,7 @@ plain static files, no build step, no libraries.
 
 - `index.html` revalidates on every load.
 - CSS and JS are loaded with `?v=rNN` and cached for a year (`immutable`).
-  **Bump the number in `index.html` on every CSS or JS change.** Currently `r21`.
+  **Bump the number in `index.html` on every CSS or JS change.** Currently `r22`.
 - Images under `/assets/` are cached for a day.
 - Incident: during one deploy a browser cached the *old* script under the *new*
   `?v=` address (it loaded while the deploy was switching). Fixed by bumping
@@ -165,9 +165,9 @@ environment variable, failing closed).
    does" list in the same section.
 3. **Scrolling:** resolved — switched the whole site to plain native scrolling
    and removed the wheel governor, Leadership/About holds, and "Slow down" pill.
-4. **Camera bump:** it has real depth now but is never visible, because the
-   phone never shows its back. Suggested, not built: enter the tour from a
-   three-quarter back view and turn to face as the stage pins.
+4. **Camera bump:** resolved — removed the hidden 3D camera bump builder and
+   CSS from `tour.js`/`tour.css`/`index.html` since the tour path never shows
+   the phone's back.
 5. **Mismatched cutouts:** resolved — the flat phones now match the narrower
    3D Dynamic Island cutout and share a unified 9:41 clock (phone demos remain
    dark-only until light-mode phone artwork exists).
@@ -175,7 +175,10 @@ environment variable, failing closed).
    interactive notice and "Try me" overlay; kept one quiet prompt in the caption
    bar underneath with mouse/touch wording.
 7. **Booking link:** the owner may make a cal.com or Calendly account; set `BOOKING_URL`.
-8. **Design system gaps:** no dark glass and no dark status colours.
+8. **Design system gaps:** `site.css` now defines accessible dark status
+   tokens (`#F87171`, `#4ADE80`, `#60A5FA`) and dark nav glass
+   (`rgba(22, 21, 20, .78)` + subtle chalk border); Paper artboards still need
+   syncing.
 9. **Empty image:** resolved — removed the unused `#peek` preview image and markup.
 10. **Cache lifetime** for CSS/JS (see the incident above).
 11. **LinkedIn link** was never checked (it blocks automated requests).
