@@ -374,7 +374,7 @@
       if (S.closed) { say('Window closed', V + ' Reopen Murmur.'); return; }
       if (S.view === 'home') {
         if (S.search) say('Search on Mac', hint || (S.q.trim() ? V + ' a result to open it, or the cross to close search.' : 'Type a word, such as “history” or “integral”.'));
-        else say('Library on Mac', hint || V + ' a lecture, a folder, or the search button.');
+        else say('Interactive demo', hint || V + ' a lecture, a folder, or the search button.');
         return;
       }
       var l = lect(S.sel);

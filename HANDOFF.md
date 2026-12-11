@@ -25,7 +25,7 @@ plain static files, no build step, no libraries.
 
 - `index.html` revalidates on every load.
 - CSS and JS are loaded with `?v=rNN` and cached for a year (`immutable`).
-  **Bump the number in `index.html` on every CSS or JS change.** Currently `r16`.
+  **Bump the number in `index.html` on every CSS or JS change.** Currently `r19`.
 - Images under `/assets/` are cached for a day.
 - Incident: during one deploy a browser cached the *old* script under the *new*
   `?v=` address (it loaded while the deploy was switching). Fixed by bumping
@@ -38,7 +38,7 @@ plain static files, no build step, no libraries.
 |---|---|
 | `index.html` | The page. Head script sets the theme before paint. |
 | `site.css` | All styles except the tour. Tokens in `:root` use the Paper file's names; durations are `--dur-*`. |
-| `site.js` | Reveals, nav, theme toggle, side-phone loops, "Try me" pill, interactive notice. |
+| `site.js` | Reveals, nav (scroll-spy + mobile menu), theme toggle, phone and Mac demo wiring, side-phone loops. |
 | `tour.css`, `tour.js` | The 3D phone scroll tour (CSS 3D, no library). |
 | `murmur-app.js` | The clickable phone demo (HTML-rebuilt screens plus image screens with hotspots). |
 | `murmur-mac.js` | The clickable Mac window demo (live at 768px and up, still image below). |
@@ -72,12 +72,16 @@ Run locally: `python3 -m http.server 8000` in the repo root.
     proportions from reviews, no logo) through seven captions and six screens.
     No full spin (the owner had it removed as "extra"). Stacked layout below
     900px; reduced motion gets flat screenshots.
-  - **Middle phone:** fully clickable. "Try me · Click Record" pill on Record;
-    "This demo is interactive" notice above the phone (9s, once per visit).
+  - **Middle phone:** fully clickable, with one quiet prompt in the caption bar
+    underneath ("Interactive demo · Click/Tap Record, a lecture, or a folder.")
+    and a "Show what’s clickable/tappable" toggle.
   - **Side phones:** self-playing loops (lock-screen recording, notes), 1.5s
-    rest, paused off screen. Whole phones, nothing cropped.
+    rest, paused off screen, with a "Pause previews" toggle. Whole phones,
+    nothing cropped. Narrower Dynamic Island cutouts and unified 9:41 clocks
+    across all three flat phones (dark-only; light-mode phone demos would need
+    new artwork).
   - **Mac window:** clickable Library and note view, sidebar folders, search,
-    Note/Transcript, traffic lights. Gets the interactive notice once.
+    Note/Transcript, traffic lights (live at 1024px and up, still image below).
 - **Footer:** email (mailto) and wordmark reveal.
 
 ## How the owner wants to work (carried over from session memory)
@@ -164,10 +168,12 @@ environment variable, failing closed).
 4. **Camera bump:** it has real depth now but is never visible, because the
    phone never shows its back. Suggested, not built: enter the tour from a
    three-quarter back view and turn to face as the stage pins.
-5. **Mismatched cutouts:** the flat phones show the older, wider front cutout;
-   the 3D phone has the narrower one.
-6. **Three prompts near the phone demo:** the interactive notice, the "Try me"
-   pill, and the caption under the phone.
+5. **Mismatched cutouts:** resolved — the flat phones now match the narrower
+   3D Dynamic Island cutout and share a unified 9:41 clock (phone demos remain
+   dark-only until light-mode phone artwork exists).
+6. **Three prompts near the phone demo:** resolved — removed the floating
+   interactive notice and "Try me" overlay; kept one quiet prompt in the caption
+   bar underneath with mouse/touch wording.
 7. **Booking link:** the owner may make a cal.com or Calendly account; set `BOOKING_URL`.
 8. **Design system gaps:** no dark glass and no dark status colours.
 9. **Empty image:** a check reported one `<img>` with an empty `src` on the live

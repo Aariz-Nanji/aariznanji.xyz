@@ -8,8 +8,6 @@ var MOTION = {
   beatBlock: 150,     // after a heading or block starts, before the next thing
   beatRow: 90,        // between rows and columns that arrive together
   maxLag: 1200,       // nothing waits in the queue longer than this
-  countHold: 400,     // a year starts counting this long after its row starts rising
-  countDur: 1200,     // how long the count-up runs
   settle: 3400,       // after its delay, an element is returned to plain markup
   fillStart: 0.82,    // About statement starts filling when its top reaches this share of the viewport height
   fillEnd: 0.4        // and is fully inked when its centre reaches this share
@@ -129,64 +127,99 @@ var MOTION = {
     });
   }
 
-  /* ---- Nav: condense after scroll. The bar sits in a fixed-height sticky
-     slot, so condensing never changes layout or scroll height. ---- */
+  /* ---- Nav: condense after scroll and highlight the active section.
+     The bar sits in a fixed-height sticky slot, so condensing never changes
+     layout or scroll height. ---- */
   var nav = document.getElementById('nav');
   var navOn = false;
   var navTick = false;
+  var spyIds = ['murmur', 'experience', 'skills', 'about', 'contact'];
+  var spySections = [];
+  var spyLinks = [];
+  spyIds.forEach(function (id) {
+    var sec = document.getElementById(id);
+    if (!sec) return;
+    spySections.push({ id: id, el: sec });
+    each(document.querySelectorAll('.nav-links a[href="#' + id + '"], #menu a[href="#' + id + '"]'), function (a) {
+      spyLinks.push({ id: id, el: a });
+    });
+  });
+  var spyActive = null;
+  function updateSpy() {
+    if (!spySections.length) return;
+    var vh = window.innerHeight || root.clientHeight;
+    var navH = nav ? nav.offsetHeight : 64;
+    var y = window.pageYOffset || root.scrollTop || 0;
+    var docH = Math.max(root.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    var next = '';
+    if (docH - (y + vh) <= 4) {
+      next = spySections[spySections.length - 1].id;
+    } else {
+      var line = navH + Math.min(180, vh * 0.25);
+      for (var i = 0; i < spySections.length; i++) {
+        if (spySections[i].el.getBoundingClientRect().top <= line) next = spySections[i].id;
+      }
+    }
+    if (next === spyActive) return;
+    spyActive = next;
+    spyLinks.forEach(function (item) {
+      if (item.id === next) item.el.setAttribute('aria-current', 'location');
+      else item.el.removeAttribute('aria-current');
+    });
+  }
   function updateNav() {
     navTick = false;
     var y = window.pageYOffset || root.scrollTop || 0;
     // Hysteresis: condense past 48px, expand only once back under 24px.
     if (!navOn && y > 48) { navOn = true; nav.classList.add('is-condensed'); }
     else if (navOn && y < 24) { navOn = false; nav.classList.remove('is-condensed'); }
+    updateSpy();
   }
-  window.addEventListener('scroll', function () {
+  function onNavScroll() {
     if (!navTick) { navTick = true; requestAnimationFrame(updateNav); }
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', onNavScroll, { passive: true });
+  window.addEventListener('resize', onNavScroll);
+  window.addEventListener('load', updateSpy);
+  window.addEventListener('hashchange', onNavScroll);
   updateNav();
 
   /* ---- Mobile menu ---- */
   var menuBtn = document.getElementById('menu-btn');
   var menu = document.getElementById('menu');
-  function setMenu(open) {
+  var menuBackdrop = document.getElementById('menu-backdrop');
+  var navSlot = menuBtn && menuBtn.closest ? menuBtn.closest('.nav-slot') : null;
+  function setMenu(open, restoreFocus) {
     menu.hidden = !open;
+    if (menuBackdrop) menuBackdrop.hidden = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      var first = menu.querySelector('a');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+    } else if (restoreFocus) {
+      try { menuBtn.focus({ preventScroll: true }); } catch (e) { menuBtn.focus(); }
+    }
   }
   if (menuBtn && menu) {
-    menuBtn.addEventListener('click', function () { setMenu(menu.hidden); });
+    menuBtn.addEventListener('click', function () { setMenu(menu.hidden, false); });
     menu.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('a')) setMenu(false);
+      if (e.target.closest && e.target.closest('a')) setMenu(false, false);
+    });
+    if (menuBackdrop) {
+      menuBackdrop.addEventListener('click', function () { setMenu(false, true); });
+    }
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && navSlot && !navSlot.contains(e.target)) setMenu(false, false);
+    });
+    document.addEventListener('focusin', function (e) {
+      if (!menu.hidden && navSlot && !navSlot.contains(e.target)) setMenu(false, false);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); }
+      if (e.key === 'Escape' && !menu.hidden) setMenu(false, true);
     });
     window.addEventListener('resize', function () {
-      if (!menu.hidden && window.innerWidth >= 900) setMenu(false);
+      if (!menu.hidden && window.innerWidth >= 900) setMenu(false, false);
     });
-  }
-
-  /* ---- Count-up for the leadership years ---- */
-  function countUp(el) {
-    var end = parseInt(el.getAttribute('data-count'), 10);
-    if (isNaN(end)) return;
-    if (reduced()) { el.textContent = String(end); return; }
-    var start = end - 36;
-    var dur = MOTION.countDur;
-    var t0 = null;
-    function frame(t) {
-      if (el.getAttribute('data-counting') !== '1') return; // snapped to its end value meanwhile
-      if (t0 === null) t0 = t;
-      var p = Math.min(1, (t - t0) / dur);
-      var e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-      el.textContent = String(Math.round(start + (end - start) * e));
-      if (p < 1) requestAnimationFrame(frame); else el.removeAttribute('data-counting');
-    }
-    requestAnimationFrame(frame);
-  }
-  function countReset(el) {
-    el.removeAttribute('data-counting');
-    el.textContent = el.getAttribute('data-count');
   }
 
   /* ---- Where the two side phones sit.
@@ -285,7 +318,6 @@ var MOTION = {
     var snap = function (u) {
       drop(u);
       settle(u);
-      each(u.el.querySelectorAll('[data-count]'), countReset);
     };
     var play = function (u, now) {
       drop(u);
@@ -294,14 +326,6 @@ var MOTION = {
       q.nextAt = now + delay + u.beat;
       if (reduced()) delay = Math.min(delay, 300);
       u.el.style.setProperty('--delay', Math.round(delay) + 'ms');
-      each(u.el.querySelectorAll('[data-count]'), function (n) {
-        if (reduced()) return;
-        var end = parseInt(n.getAttribute('data-count'), 10);
-        if (isNaN(end)) return;
-        n.textContent = String(end - 36);
-        n.setAttribute('data-counting', '1');
-        setTimeout(function () { if (n.getAttribute('data-counting') === '1') countUp(n); }, delay + MOTION.countHold);
-      });
       // Force the hidden state to be committed before switching to the played one.
       void u.el.offsetWidth;
       u.el.classList.add('in');
@@ -633,145 +657,6 @@ var MOTION = {
     }
   };
 
-  function sessionFlag(key, set) {
-    try {
-      if (set) sessionStorage.setItem(key, '1');
-      return sessionStorage.getItem(key) === '1';
-    } catch (e) { return false; }
-  }
-
-  /* ---- "This demo is interactive": a small note that sits just above a live
-     demo, in the gap over it, so it never covers a control. It arrives when
-     the demo comes into view, stays long enough to read, and goes on the first
-     use of the demo, on its own close button, or when its time is up. Once a
-     visit for each demo; if it was scrolled away before it could be read it
-     gets one more go. The words are put in as it shows, so a screen reader
-     announces them politely. ---- */
-  var NOTE = { settle: 400, stay: 9000, read: 1500, lead: 1600 };
-  function makeNote(o) {
-    var host = o.host, anchor = o.anchor;
-    if (!host || !anchor) return null;
-    var done = sessionFlag(o.key);
-    var box = document.createElement('div');
-    box.className = 'demo-note';
-    var text = document.createElement('p');
-    text.className = 'demo-note-text';
-    text.setAttribute('role', 'status');
-    text.setAttribute('aria-live', 'polite');
-    var x = document.createElement('button');
-    x.type = 'button';
-    x.className = 'demo-note-x';
-    x.setAttribute('aria-label', 'Dismiss this note');
-    x.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>';
-    box.appendChild(text);
-    box.appendChild(x);
-    host.insertBefore(box, host.firstChild);
-
-    var on = false, shownAt = 0, again = true, waitId = 0, stayId = 0, clearId = 0, held = false, tick = false;
-    var finish = function () {
-      done = true;
-      sessionFlag(o.key, true);
-    };
-    var hide = function () {
-      clearTimeout(stayId);
-      stayId = 0;
-      if (!on) return;
-      var hadFocus = box.contains(document.activeElement);
-      on = false;
-      box.classList.remove('on');
-      clearId = setTimeout(function () { text.textContent = ''; }, 600);
-      if (hadFocus && o.returnTo && !o.returnTo.hidden && o.returnTo.offsetParent) o.returnTo.focus({ preventScroll: true });
-    };
-    var dismiss = function () {
-      clearTimeout(waitId);
-      waitId = 0;
-      finish();
-      hide();
-    };
-    var arm = function () {
-      clearTimeout(stayId);
-      stayId = setTimeout(function () {
-        if (held) { arm(); return; }
-        dismiss();
-      }, NOTE.stay);
-    };
-    var inView = function () {
-      if (o.live && !o.live()) return false;
-      var rv = anchor.closest('.pre');
-      if (rv && !rv.classList.contains('in')) return false;
-      var h = window.innerHeight || root.clientHeight;
-      var r = anchor.getBoundingClientRect();
-      var navH = nav ? nav.offsetHeight : 64;
-      // Its own slot must be clear of the nav, and enough of the demo on screen to act on.
-      return r.height > 0 && r.top - 56 > navH + 4 && r.top + Math.min(200, r.height * 0.3) < h;
-    };
-    var show = function () {
-      waitId = 0;
-      if (done || on || !inView() || (o.used && o.used())) return;
-      clearTimeout(clearId);
-      text.innerHTML = '<b>' + o.title() + '</b> <span>' + VERB + ' around the app</span>';
-      on = true;
-      shownAt = performance.now();
-      sessionFlag(o.key + '-seen', true);
-      void box.offsetWidth;
-      box.classList.add('on');
-      arm();
-    };
-    var check = function () {
-      tick = false;
-      if (done) return;
-      if (o.used && o.used()) { dismiss(); return; }
-      var see = inView();
-      if (on) {
-        if (see) return;
-        // Scrolled away. If there was no time to read it, it may come back once.
-        if (again && performance.now() - shownAt < NOTE.read) again = false;
-        else finish();
-        hide();
-        return;
-      }
-      if (!see) { clearTimeout(waitId); waitId = 0; return; }
-      if (!waitId) waitId = setTimeout(show, NOTE.settle);
-    };
-    var ask = function () {
-      if (tick || done) return;
-      tick = true;
-      requestAnimationFrame(check);
-    };
-    x.addEventListener('click', dismiss);
-    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') dismiss(); });
-    box.addEventListener('pointerenter', function () { held = true; });
-    box.addEventListener('pointerleave', function () { held = false; });
-    box.addEventListener('focusin', function () { held = true; });
-    box.addEventListener('focusout', function () { held = false; });
-    // Any use of the demo, or of the buttons under it, and the note has done its job.
-    (o.uses || [anchor]).forEach(function (n) {
-      if (!n) return;
-      n.addEventListener('pointerdown', dismiss, true);
-      n.addEventListener('keydown', function (e) { if (e.key !== 'Tab' && e.key !== 'Shift') dismiss(); }, true);
-      n.addEventListener('click', dismiss, true);
-    });
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask);
-    window.addEventListener('load', ask);
-    /* A reveal can finish without a scroll: look again for a while. */
-    var looks = 0, lookId = setInterval(function () {
-      looks += 1;
-      if (done || looks > 40) { clearInterval(lookId); return; }
-      ask();
-    }, 500);
-    ask();
-    return {
-      showing: function () { return on; },
-      /* How long the phone's "Try me" should hold back so the two arrive in turn. */
-      lead: function () {
-        if (waitId) return NOTE.settle + NOTE.lead;
-        return on ? Math.max(0, NOTE.lead - (performance.now() - shownAt)) : 0;
-      },
-      dismiss: dismiss
-    };
-  }
-
   function makeDemo(el, cfg, capEl, opts) {
     opts = opts || {};
     var wrap = document.createElement('div');
@@ -1027,19 +912,6 @@ var MOTION = {
 
     var restartBtn = document.getElementById('phone-restart');
     var showBtn = document.getElementById('phone-show');
-    var hint = document.createElement('div');
-    hint.className = 'demo-hint';
-    hint.setAttribute('aria-hidden', 'true');
-    hint.innerHTML = '<b>Try me</b><span>' + VERB + ' Record</span>';
-    var hintOn = false, hintTimer = 0;
-    var hintDone = function () { sessionFlag('demo-used', true); };
-    var hideHint = function () {
-      clearTimeout(hintTimer);
-      hintTimer = 0;
-      if (!hintOn) return;
-      hintOn = false;
-      hint.classList.remove('on', 'bob');
-    };
 
     fitApp(phoneEl);
     var app = window.MurmurApp ? window.MurmurApp({ host: phoneEl, VERB: VERB }) : null;
@@ -1126,20 +998,7 @@ var MOTION = {
       onEscape: function () { return app ? app.escape() : false; },
       onUse: function () {
         if (restartBtn) restartBtn.hidden = false;
-        hintDone();
       }
-    });
-    phoneEl.appendChild(hint);
-    /* The note above the phone. It says the demo is live; "Try me" then points
-       at where to start, a beat later, so the two never arrive at once. */
-    var phoneNote = makeNote({
-      key: 'note-phone',
-      host: document.getElementById('demo'),
-      anchor: phoneEl,
-      uses: [phoneEl, document.getElementById('phone-bar')],
-      returnTo: showBtn,
-      used: function () { return sessionFlag('demo-used'); },
-      title: function () { return 'This demo is interactive'; }
     });
     if (app) {
       app.bind(phone);
@@ -1147,21 +1006,22 @@ var MOTION = {
     }
     appFont(function () { phoneEl.classList.add('app-font'); });
 
-    /* The status bar shows the real time, as a phone would. */
-    var sbClock = el('div', 'sb-clock');
+    /* Keep the status bar clock at 9:41 to match the side phones, and overlay the
+       narrower Dynamic Island cutout to match the 3D tour phone. */
+    var sbClock = el('div', 'sb-clock', '9:41');
     sbClock.setAttribute('aria-hidden', 'true');
-    var drawClock = function () {
-      var d = new Date(), m = d.getMinutes();
-      sbClock.textContent = (d.getHours() % 12 || 12) + ':' + (m < 10 ? '0' : '') + m;
-    };
-    drawClock();
-    setInterval(drawClock, 15000);
-    phoneEl.querySelector('.demo-screens').appendChild(sbClock);
+    var phoneScreens = phoneEl.querySelector('.demo-screens');
+    var phoneIsle = el('div', 'phone-isle');
+    phoneIsle.setAttribute('aria-hidden', 'true');
+    phoneScreens.appendChild(sbClock);
+    phoneScreens.appendChild(phoneIsle);
     appFont(function () { sbClock.classList.add('is-ready'); });
 
-    /* "Show what's tappable": outlines every control, each in its own shape.
+    /* "Show what's clickable/tappable": outlines every control, each in its own shape.
        They stay until the reader uses the phone, or presses the button again. */
     if (showBtn) {
+      var showLabel = showBtn.querySelector('.u');
+      if (showLabel) showLabel.textContent = VERB === 'Click' ? 'Show what\u2019s clickable' : 'Show what\u2019s tappable';
       var showing = false;
       var setShow = function (on) {
         showing = on;
@@ -1174,12 +1034,9 @@ var MOTION = {
         else phone.caption();
       });
       phoneEl.addEventListener('click', function () { if (showing) setShow(false); }, true);
-      showBtn.addEventListener('click', function () { hintDone(); });
     }
 
     /* Load the next screens and play the first cue once the phone is near. */
-    var hold = document.getElementById('demo');
-    var pin = hold ? hold.querySelector('.demo-pin') : null;
     if ('IntersectionObserver' in window) {
       var warmIo = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
@@ -1201,91 +1058,6 @@ var MOTION = {
     } else {
       phone.warm();
     }
-
-    /* The "Try me" popup. Once the phone is in view and has settled, a small
-       label points at Record and stays there until the reader uses the phone.
-       If they scroll away without trying it, it comes back once more, bobs once
-       as the phone is about to leave, then gives up. Never after any use. */
-    var NUDGE = { settle: 700, heldShare: 0.6, freeShare: 0.28, shows: 2 };
-    var hintShows = 0;
-    try { hintShows = parseInt(sessionStorage.getItem('demo-hints'), 10) || 0; } catch (e) {}
-    var hintOver = sessionFlag('demo-used');
-    var rebobbed = false, seenY = null, lastY = window.pageYOffset || 0, nudgeTick = false;
-    hintDone = function () {
-      hintOver = true;
-      sessionFlag('demo-used', true);
-      hideHint();
-    };
-    var bob = function () {
-      hint.classList.remove('bob');
-      void hint.offsetWidth;
-      hint.classList.add('bob');
-    };
-    var showHint = function () {
-      hintTimer = 0;
-      if (hintOver || phone.used || hintOn || phone.current() !== 'library' || !recordInView()) return;
-      var lead = phoneNote ? phoneNote.lead() : 0;
-      if (lead > 0) { hintTimer = setTimeout(showHint, lead + 20); return; }
-      hintShows += 1;
-      try { sessionStorage.setItem('demo-hints', String(hintShows)); } catch (e) {}
-      hintOn = true;
-      rebobbed = false;
-      seenY = window.pageYOffset || root.scrollTop || 0;
-      hint.classList.add('on');
-      bob();
-      phone.cue();
-    };
-    var settled = function () {
-      var rv = phoneEl.closest('.pre');
-      return !rv || rv.classList.contains('in');
-    };
-    var recordInView = function () {
-      var h = window.innerHeight || root.clientHeight;
-      var r = phoneEl.getBoundingClientRect();
-      var navH = nav ? nav.offsetHeight : 64;
-      var top = r.top + r.height * 0.80, bottom = r.top + r.height * 0.96;   // the popup and Record
-      return r.height > 0 && top > navH + 8 && bottom < h - 4;
-    };
-    var checkNudge = function () {
-      nudgeTick = false;
-      var y = window.pageYOffset || root.scrollTop || 0;
-      var down = y > lastY;
-      lastY = y;
-      if (hintOver || phone.used) return;
-      var inView = recordInView();
-      if (hintOn) {
-        if (!inView) { hideHint(); return; }
-        if (rebobbed || !down) return;
-        // Second nudge: the reader is scrolling on past without having tried it.
-        var past = false;
-        if (pin && window.getComputedStyle(pin).position === 'sticky') {
-          var room = hold.offsetHeight - pin.offsetHeight;
-          var stuckAt = parseFloat(window.getComputedStyle(pin).top) || 0;
-          past = room > 0 && (stuckAt - hold.getBoundingClientRect().top) / room >= NUDGE.heldShare;
-        } else {
-          past = y - seenY >= (window.innerHeight || root.clientHeight) * NUDGE.freeShare;
-        }
-        if (past) { rebobbed = true; bob(); }
-        return;
-      }
-      if (!inView) { clearTimeout(hintTimer); hintTimer = 0; return; }
-      if (hintShows >= NUDGE.shows || hintTimer || !settled()) return;
-      hintTimer = setTimeout(showHint, NUDGE.settle);
-    };
-    var askNudge = function () {
-      if (hintOver || nudgeTick) return;
-      nudgeTick = true;
-      requestAnimationFrame(checkNudge);
-    };
-    window.addEventListener('scroll', askNudge, { passive: true });
-    window.addEventListener('resize', askNudge);
-    window.addEventListener('load', askNudge);
-    /* The reveal can finish without a scroll: look again for a while. */
-    var looks = 0, lookId = setInterval(function () {
-      looks += 1;
-      if (hintOver || looks > 40) { clearInterval(lookId); return; }
-      askNudge();
-    }, 500);
   }
 
   /* ---- The two side phones: short sequences that play by themselves once
@@ -1620,16 +1392,6 @@ var MOTION = {
     var macRestart = document.getElementById('mac-restart');
     var macMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
     var macApp = null, macShowing = false;
-    /* The same note for the Mac window, once, and only where the window is live. */
-    makeNote({
-      key: 'note-mac',
-      host: macEl.parentNode,
-      anchor: macEl,
-      uses: [macEl, document.getElementById('mac-bar')],
-      returnTo: macShow,
-      live: function () { return macEl.classList.contains('is-live'); },
-      title: function () { return sessionFlag('note-phone-seen') ? 'This one is interactive too' : 'This demo is interactive'; }
-    });
     var macFit = function () {
       var w = macEl.clientWidth;
       if (w) macEl.style.setProperty('--mk', (w / 1280).toFixed(5));

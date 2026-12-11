@@ -1064,7 +1064,7 @@
       overlay: ov,
       bind: function (api) { P = api; },
       screens: {
-        library: { depth: 0, name: 'Library', hint: '{v} Record, a lecture, or a folder.', keepImage: true },
+        library: { depth: 0, name: 'Interactive demo', hint: '{v} Record, a lecture, or a folder.', keepImage: true },
         search: { depth: 1, name: 'Search', hint: 'Type with the keys, or {v} a recent search.' },
         lnote: { depth: 2, name: 'Lecture note', hint: '{v} Transcript or Marks.' },
         sdetail: { depth: 3, name: 'Settings', hint: '{v} Settings to go back.' },
