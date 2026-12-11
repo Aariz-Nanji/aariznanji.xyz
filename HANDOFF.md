@@ -41,7 +41,7 @@ plain static files, no build step, no libraries.
 | `site.js` | Reveals, nav (scroll-spy + mobile menu), theme toggle, phone and Mac demo wiring, side-phone loops. |
 | `tour.css`, `tour.js` | The 3D phone scroll tour (CSS 3D, no library). |
 | `murmur-app.js` | The clickable phone demo (HTML-rebuilt screens plus image screens with hotspots). |
-| `murmur-mac.js` | The clickable Mac window demo (live at 768px and up, still image below). |
+| `murmur-mac.js` | The clickable Mac window demo (live at 1024px and up, still image below). |
 | `assets/` | Images, favicon, share image `og.png` (a screenshot of the hero). |
 | `vercel.json` | Cache headers, security headers, redirect from the old `/preview/site/`. |
 | `robots.txt` | `Allow: /`. |
@@ -176,8 +176,7 @@ environment variable, failing closed).
    bar underneath with mouse/touch wording.
 7. **Booking link:** the owner may make a cal.com or Calendly account; set `BOOKING_URL`.
 8. **Design system gaps:** no dark glass and no dark status colours.
-9. **Empty image:** a check reported one `<img>` with an empty `src` on the live
-   page, outside the tour. Not investigated.
+9. **Empty image:** resolved — removed the unused `#peek` preview image and markup.
 10. **Cache lifetime** for CSS/JS (see the incident above).
 11. **LinkedIn link** was never checked (it blocks automated requests).
 12. **Vercel:** the `PREVIEW_PASSWORD` environment variable is unused and can be removed.
