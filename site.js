@@ -227,7 +227,7 @@ var MOTION = {
       var to = at === -1 ? (e.shiftKey ? stops.length - 1 : 0)
         : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
       e.preventDefault();
-      stops[to].focus();
+      try { stops[to].focus({ preventScroll: true }); } catch (err) { stops[to].focus(); }
     });
     window.addEventListener('resize', function () {
       if (!menu.hidden && window.innerWidth >= 900) setMenu(false, false);
