@@ -15,14 +15,8 @@ var MOTION = {
   fillEnd: 0.4        // and is fully inked when its centre reaches this share
 };
 
-// Slow scroll. A hard wheel or trackpad flick is held to a calm speed while
-// there are animations ahead that have not played yet. Touch, keyboard, the
-// scrollbar and link jumps are never slowed, and nothing is slowed while the
-// Murmur section is on screen: its tour (tour.js) follows the scroll directly. Set SLOW_SCROLL to false to turn
-// the whole thing off (the governor, the short holds and the "Slow down" pill).
-var SLOW_SCROLL = true;
-var SLOW_SCROLL_CAP = 1.5;        // fastest governed scroll, in viewport heights per second
-var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
+// Plain native scrolling (slow-scroll governor, holds and pill removed).
+var SLOW_SCROLL = false;
 
 (function () {
   'use strict';
@@ -241,259 +235,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
   })();
 
 
-  /* ---- Short holds. A few sections stay put for a little extra scrolling
-     while their animation plays: plain position: sticky inside a wrapper that
-     is a bit taller than its content, so nothing about scrolling is taken
-     over. The animation follows the scroll through the hold as well as the
-     clock, whichever is further on, so a fast scroller still passes through
-     its start, middle and end. Not in short windows, not when the block is too
-     tall to fit, not under reduced motion. ---- */
-  var holds = [];
-  var revealWithin = function () {};
-  var pendingReveals = function () { return 0; };
-  var WAVE_TOTAL = 2700;   // the waveform, the gap, three note lines and the caption
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function holdFor(el) {
-    for (var i = 0; i < holds.length; i++) if (holds[i].on && !holds[i].done && holds[i].pin.contains(el)) return holds[i];
-    return null;
-  }
-  function holdProgress(h) {
-    var room = h.wrap.offsetHeight - h.pin.offsetHeight;
-    if (!h.on || room <= 0) return null;
-    return (h.top() - h.wrap.getBoundingClientRect().top) / room;   // < 0 before it sticks, > 1 after it lets go
-  }
-  var holdRaf = 0;
-  function driveHolds() {
-    holdRaf = 0;
-    var now = performance.now(), busy = false;
-    holds.forEach(function (h) {
-      if (h.done) return;
-      var raw = holdProgress(h);
-      if (raw === null) return;
-      var p = clamp01(raw);
-      if (raw >= 0 && !h.stuck) { h.stuck = true; revealWithin(h.pin); }
-      if (h.wave) {
-        var wp = Math.max(p, clamp01((now - h.wave.t0) / WAVE_TOTAL));
-        h.wave.el.style.setProperty('--delay', '-' + Math.round(wp * WAVE_TOTAL) + 'ms');
-        if (wp >= 1) { h.wave.end(); h.wave = null; } else busy = true;
-      }
-      if (h.counts) {
-        h.counts = h.counts.filter(function (c) {
-          if (c.el.getAttribute('data-counting') !== 'hold') return false;
-          var cp = Math.max(p, clamp01((now - c.t0) / MOTION.countDur));
-          var e = cp >= 1 ? 1 : 1 - Math.pow(2, -10 * cp);
-          c.el.textContent = String(Math.round(c.end - 36 * (1 - e)));
-          if (cp >= 1) { c.el.removeAttribute('data-counting'); return false; }
-          busy = true;
-          return true;
-        });
-      }
-      if (h.isDone ? h.isDone(raw) : (raw >= 1 && !h.wave && !(h.counts && h.counts.length))) h.done = true;
-    });
-    if (busy) holdRaf = requestAnimationFrame(driveHolds);
-  }
-  function askHolds() { if (!holdRaf) holdRaf = requestAnimationFrame(driveHolds); }
-  function unfinishedHold() {
-    for (var i = 0; i < holds.length; i++) {
-      var h = holds[i];
-      if (h.done || !h.on) continue;
-      var raw = holdProgress(h);
-      if (raw !== null && raw > -0.02 && raw < 1) return h;
-    }
-    return null;
-  }
-  function holdsLeft() {
-    for (var i = 0; i < holds.length; i++) if (holds[i].on && !holds[i].done) return true;
-    return false;
-  }
-  (function () {
-    if (!SLOW_SCROLL || !('IntersectionObserver' in window)) return;
-    var made = [];
-    var size = function () {
-      var vh = window.innerHeight || root.clientHeight;
-      var navH = nav ? nav.offsetHeight : 64;
-      var wide = window.innerWidth >= 768;
-      made.forEach(function (h) {
-        var ht = h.pin.offsetHeight;
-        var fits = !reduced() && vh >= 600 && ht > 0 && ht <= vh - navH - 48;
-        h.on = fits;
-        h.wrap.classList.toggle('is-held', fits);
-        if (!fits) return;
-        var top = Math.max(navH + 16, Math.round((vh - ht) / 2));
-        h.topPx = top;
-        h.pin.style.setProperty('--hold-top', top + 'px');
-        h.wrap.style.setProperty('--hold-len', Math.round(vh * (wide ? h.share[0] : h.share[1])) + 'px');
-      });
-    };
-    var add = function (el, share) {
-      if (!el || !el.parentNode) return;
-      var wrap = document.createElement('div');
-      wrap.className = 'hold';
-      el.parentNode.insertBefore(wrap, el);
-      wrap.appendChild(el);
-      el.classList.add('hold-pin');
-      var h = { wrap: wrap, pin: el, share: share, on: false, done: false, stuck: false, topPx: 0, top: function () { return h.topPx; } };
-      made.push(h);
-      holds.push(h);
-      return h;
-    };
-    add(document.querySelector('#leadership > .split'), [0.5, 0.3]);
-    var ah = add(document.querySelector('#about > .split'), [0.6, 0.3]);
-    if (ah) ah.fill = true;
-    size();
-    window.addEventListener('resize', function () { size(); askHolds(); });
-    if (reduceMq) {
-      var onRm = function () { size(); };
-      if (reduceMq.addEventListener) reduceMq.addEventListener('change', onRm);
-      else if (reduceMq.addListener) reduceMq.addListener(onRm);
-    }
-    window.addEventListener('scroll', askHolds, { passive: true });
-    window.addEventListener('load', function () { size(); askHolds(); });
-  })();
-
-
-  /* ---- Slow scroll: the governor and the "Slow down" pill.
-     Only wheel and trackpad input is governed, only going down, only into a
-     part of the page not reached before, and only while something there has
-     not played yet. A hard flick is spread out at a calm top speed with a soft
-     landing. Everything else is the browser's own scrolling: touch, keyboard,
-     the scrollbar, link jumps, find-in-page, zoom, scrolling back up, and
-     scrolling down again through what has been seen. ---- */
-  var tryMeShowing = function () { return false; };
-  (function () {
-    if (!SLOW_SCROLL) return;
-    // Never in the Murmur section: the tour there is driven by the scroll
-    // itself, and the demos want an unhindered wheel.
-    var murmurEl = document.getElementById('murmur');
-    var inMurmur = function () {
-      if (!murmurEl) return false;
-      var r = murmurEl.getBoundingClientRect();
-      return r.top < (window.innerHeight || root.clientHeight) && r.bottom > 0;
-    };
-    var maxSeen = window.pageYOffset || 0;
-    var backlog = 0, gy = 0, raf = 0, lastT = 0, clampHits = [];
-    var somethingAhead = function () { return pendingReveals() > 0 || holdsLeft(); };
-    var canScrollInside = function (node) {
-      while (node && node !== document.body && node !== root && node.nodeType === 1) {
-        var cs = window.getComputedStyle(node);
-        if (/(auto|scroll)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 1) return true;
-        node = node.parentNode;
-      }
-      return false;
-    };
-    var jump = function (y) {
-      try { window.scrollTo({ top: y, left: window.pageXOffset || 0, behavior: 'instant' }); }
-      catch (e) { window.scrollTo(window.pageXOffset || 0, y); }
-    };
-    var stop = function () { backlog = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } };
-    var frame = function (t) {
-      raf = 0;
-      var dt = Math.min(50, Math.max(1, t - lastT));
-      lastT = t;
-      var y = window.pageYOffset || root.scrollTop || 0;
-      if (Math.abs(y - gy) > 3 || inMurmur()) { stop(); return; }   // something else moved the page, or the Murmur section has arrived: step aside
-      var vh = window.innerHeight || root.clientHeight;
-      var cap = (unfinishedHold() ? SLOW_SCROLL_HOLD_CAP : SLOW_SCROLL_CAP) * vh * dt / 1000;
-      var step = Math.min(backlog, cap, Math.max(0.6, backlog * (1 - Math.exp(-dt / 110))));
-      var maxY = Math.max(root.scrollHeight, document.body.scrollHeight) - vh;
-      gy = Math.min(maxY, gy + step);
-      backlog -= step;
-      jump(gy);
-      gy = Math.abs((window.pageYOffset || 0) - gy) < 1.5 ? gy : (window.pageYOffset || 0);
-      if (backlog > 0.5 && gy < maxY - 0.5) raf = requestAnimationFrame(frame); else backlog = 0;
-    };
-    window.addEventListener('scroll', function () {
-      var y = window.pageYOffset || root.scrollTop || 0;
-      if (y > maxSeen) maxSeen = y;
-      watchSpeed(y);
-    }, { passive: true });
-    window.addEventListener('wheel', function (e) {
-      if (reduced() || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
-      var dy = e.deltaY;
-      if (e.deltaMode === 1) dy *= 18; else if (e.deltaMode === 2) dy *= (window.innerHeight || 800);
-      if (dy <= 0 || Math.abs(e.deltaX) > Math.abs(dy)) { if (backlog) stop(); return; }
-      if (inMurmur()) { if (backlog) stop(); return; }
-      var y = window.pageYOffset || root.scrollTop || 0;
-      var vh = window.innerHeight || root.clientHeight;
-      var maxY = Math.max(root.scrollHeight, document.body.scrollHeight) - vh;
-      if (y >= maxY - 1) return;
-      if (!backlog && (y < maxSeen - 8 || !somethingAhead())) return;   // seen before, or nothing left to play
-      if (canScrollInside(e.target)) return;
-      e.preventDefault();
-      if (!backlog) { gy = y; lastT = performance.now(); }
-      backlog += dy;
-      var most = vh * 0.9;
-      if (backlog > most) {
-        backlog = most;
-        var now = performance.now();
-        clampHits.push(now);
-        while (clampHits.length && now - clampHits[0] > 500) clampHits.shift();
-        if (clampHits.length >= 6) { clampHits.length = 0; slowDown(); }
-      }
-      if (!raf) raf = requestAnimationFrame(frame);
-    }, { passive: false });
-    window.addEventListener('keydown', function (e) {
-      if (backlog && /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(e.key)) stop();
-    });
-    document.addEventListener('click', function (e) {
-      if (backlog && e.target.closest && e.target.closest('a[href^="#"]')) stop();
-    }, true);
-    window.addEventListener('touchstart', function () { if (backlog) stop(); }, { passive: true });
-
-    /* The pill. Shown when someone is racing down past things that have not
-       played: on a wheel, when the governor has been holding a flick back; on
-       touch, when the page itself is moving fast. Twice a visit at most. */
-    var SLOW = { speed: 2.6, forMs: 160, stay: 2500, gap: 8000, most: 2 };
-    var pill = null, said = false, shown = 0, lastShown = -1e9, fastSince = 0, lastY = maxSeen, lastAt = performance.now(), pillTimer = 0;
-    try { shown = parseInt(sessionStorage.getItem('slow-hints'), 10) || 0; } catch (e) {}
-    function overlaps(a, b) { return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom); }
-    function slowDown() {
-      var now = performance.now();
-      if (reduced() || shown >= SLOW.most || now - lastShown < SLOW.gap || tryMeShowing() || inMurmur() || !somethingAhead()) return;
-      if (!pill) {
-        pill = document.createElement('div');
-        pill.className = 'slow-pill';
-        pill.setAttribute('aria-hidden', 'true');
-        pill.innerHTML = '<b>Slow down</b>There’s more to see';
-        document.body.appendChild(pill);
-        void pill.offsetWidth;
-      }
-      // Never over the demo's own controls.
-      var pr = pill.getBoundingClientRect(), hit = false;
-      each(document.querySelectorAll('#phone-bar, #mac-bar, .demo-tools, .seq-bar'), function (n) {
-        var r = n.getBoundingClientRect();
-        if (r.width && overlaps(pr, r)) hit = true;
-      });
-      if (hit) return;
-      shown += 1;
-      lastShown = now;
-      try { sessionStorage.setItem('slow-hints', String(shown)); } catch (e) {}
-      pill.classList.add('on');
-      clearTimeout(pillTimer);
-      pillTimer = setTimeout(function () { pill.classList.remove('on'); }, SLOW.stay);
-      if (!said) {
-        said = true;
-        var live = document.createElement('div');
-        live.className = 'sr-only';
-        live.setAttribute('role', 'status');
-        live.setAttribute('aria-live', 'polite');
-        document.body.appendChild(live);
-        setTimeout(function () { live.textContent = 'Slow down. There’s more to see.'; }, 60);
-      }
-    }
-    function watchSpeed(y) {
-      var now = performance.now();
-      var dt = now - lastAt, dy = y - lastY;
-      lastAt = now; lastY = y;
-      if (backlog || dt <= 0 || dt > 120) { fastSince = 0; return; }      // governed, or not a continuous scroll (a jump)
-      var vh = window.innerHeight || root.clientHeight;
-      var fast = dy > 0 && y >= maxSeen - 2 && (dy / dt) * 1000 > SLOW.speed * vh && dy < vh * 0.5;
-      if (!fast) { fastSince = 0; return; }
-      if (!fastSince) fastSince = now;
-      else if (now - fastSince >= SLOW.forMs) { fastSince = 0; slowDown(); }
-    }
-  })();
-
   /* ---- Play-once reveals.
      Units: each [data-reveal] element, and each child of a [data-reveal-group].
      Only units that start fully below the fold are hidden. A unit plays once its
@@ -547,7 +288,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     var snap = function (u) {
       drop(u);
       settle(u);
-      u.el.classList.remove('scrub');
       each(u.el.querySelectorAll('[data-count]'), countReset);
     };
     var play = function (u, now) {
@@ -557,47 +297,18 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       q.nextAt = now + delay + u.beat;
       if (reduced()) delay = Math.min(delay, 300);
       u.el.style.setProperty('--delay', Math.round(delay) + 'ms');
-      var held = reduced() ? null : holdFor(u.el);
       each(u.el.querySelectorAll('[data-count]'), function (n) {
         if (reduced()) return;
         var end = parseInt(n.getAttribute('data-count'), 10);
         if (isNaN(end)) return;
         n.textContent = String(end - 36);
-        if (held) {
-          // In a hold: the count follows the scroll as well as the clock.
-          n.setAttribute('data-counting', 'hold');
-          (held.counts = held.counts || []).push({ el: n, end: end, t0: now + delay + MOTION.countHold });
-          askHolds();
-          return;
-        }
         n.setAttribute('data-counting', '1');
         setTimeout(function () { if (n.getAttribute('data-counting') === '1') countUp(n); }, delay + MOTION.countHold);
       });
-      if (held && u.kind === 'wave') {
-        // In a hold: the drawing is paused and moved along by hand.
-        u.el.style.setProperty('--delay', '0ms');
-        u.el.classList.add('scrub');
-        void u.el.offsetWidth;
-        u.el.classList.add('in');
-        held.wave = { el: u.el, t0: now + delay, end: function () { u.el.classList.remove('scrub'); settle(u); } };
-        askHolds();
-        return;
-      }
       // Force the hidden state to be committed before switching to the played one.
       void u.el.offsetWidth;
       u.el.classList.add('in');
       setTimeout(function () { settle(u); }, delay + MOTION.settle);
-    };
-    pendingReveals = function () { return pending.length; };
-    // A held block sits in the middle of the screen: its lower parts may be
-    // under the trigger line and would wait for the hold to end.
-    revealWithin = function (box) {
-      var rest = pending.filter(function (u) { return box.contains(u.el); });
-      rest.sort(function (a, b) {
-        return (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
-      });
-      var t = performance.now();
-      rest.forEach(function (u) { play(u, t); });
     };
 
     var io = new IntersectionObserver(function (entries) {
@@ -680,19 +391,16 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     var fillTick = false;
     var updateFill = function () {
       fillTick = false;
+      if (reduced()) {
+        for (var j = 0; j < fillWords.length; j++) fillWords[j].classList.add('on');
+        return;
+      }
       var r = fill.getBoundingClientRect();
       var h = window.innerHeight || root.clientHeight;
       // Starts once the statement is properly in view and finishes as its centre
       // reaches the upper-middle of the viewport.
       var p = (h * MOTION.fillStart - r.top) / (h * (MOTION.fillStart - MOTION.fillEnd) + r.height * 0.5);
       p = Math.max(0, Math.min(1, p));
-      // Held: a quarter inks on the way in, the rest as the hold is scrolled.
-      var fh = null;
-      for (var k = 0; k < holds.length; k++) if (holds[k].fill && holds[k].on) fh = holds[k];
-      if (fh) {
-        var hp = holdProgress(fh);
-        if (hp !== null) p = clamp01(0.25 * p + 0.75 * clamp01(hp / 0.9));
-      }
       var on = Math.round(p * fillWords.length);
       for (var i = 0; i < fillWords.length; i++) fillWords[i].classList.toggle('on', i < on);
     };
@@ -701,6 +409,10 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     };
     window.addEventListener('scroll', onFillScroll, { passive: true });
     window.addEventListener('resize', onFillScroll);
+    if (reduceMq) {
+      if (reduceMq.addEventListener) reduceMq.addEventListener('change', updateFill);
+      else if (reduceMq.addListener) reduceMq.addListener(updateFill);
+    }
     updateFill();
   }
 
@@ -1502,7 +1214,6 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     try { hintShows = parseInt(sessionStorage.getItem('demo-hints'), 10) || 0; } catch (e) {}
     var hintOver = sessionFlag('demo-used');
     var rebobbed = false, seenY = null, lastY = window.pageYOffset || 0, nudgeTick = false;
-    tryMeShowing = function () { return hintOn; };
     hintDone = function () {
       hintOver = true;
       sessionFlag('demo-used', true);
@@ -1587,6 +1298,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
      last frame. ---- */
   var SEQ_REST = 1500;   // the pause on the last frame before a sequence starts again
   var seqs = [];
+  var seqsPaused = reduced();
   function makeSeq(o) {
     var s = { state: 'idle', t: 0, idx: 0, raf: 0, last: 0, vis: false, ready: false, built: false, rested: false, loops: 0, host: o.host };
     function cancel() { if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; } }
@@ -1599,7 +1311,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     }
     function loop(now) {
       s.raf = 0;
-      if (s.state !== 'playing') return;
+      if (s.state !== 'playing' || seqsPaused) return;
       var dt = now - s.last;
       s.last = now;
       if (dt > 0) s.t += Math.min(dt, 120);
@@ -1610,7 +1322,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       s.raf = requestAnimationFrame(loop);
     }
     function resume() {
-      if (s.state !== 'playing' || s.raf || !s.vis) return;
+      if (s.state !== 'playing' || s.raf || !s.vis || seqsPaused) return;
       s.last = performance.now();
       s.raf = requestAnimationFrame(loop);
     }
@@ -1627,6 +1339,16 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       o.host.classList.add('is-playing');
       resume();
     }
+    s.pause = function () {
+      cancel();
+      o.host.classList.remove('is-playing');
+    };
+    s.finish = finish;
+    s.play = function () {
+      if (!s.ready || !s.vis || seqsPaused) return;
+      if (s.state === 'idle' || s.state === 'done') start();
+      else { o.host.classList.add('is-playing'); resume(); }
+    };
     s.build = function () {
       if (s.built) return;
       s.built = true;
@@ -1640,7 +1362,10 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       s.vis = v;
       if (!v) { cancel(); return; }
       if (!s.ready) return;
-      // Reduced motion: no autoplay, the last frame is shown.
+      if (seqsPaused) {
+        if (s.state === 'idle') finish();
+        return;
+      }
       if (s.state === 'idle') { if (reduced()) finish(); else start(); }
       else resume();
     };
@@ -1860,13 +1585,37 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       if (wideMq.addEventListener) wideMq.addEventListener('change', askSeqs);
       else if (wideMq.addListener) wideMq.addListener(askSeqs);
     }
+    var seqPauseBtn = document.getElementById('seq-pause');
+    var syncSeqPause = function () {
+      if (!seqPauseBtn) return;
+      seqPauseBtn.setAttribute('aria-pressed', seqsPaused ? 'true' : 'false');
+      var u = seqPauseBtn.querySelector('.u');
+      if (u) u.textContent = seqsPaused ? 'Play previews' : 'Pause previews';
+    };
+    var setSeqsPaused = function (paused, toFinal) {
+      seqsPaused = paused;
+      syncSeqPause();
+      seqs.forEach(function (s) {
+        if (paused) { if (toFinal && s.ready) s.finish(); else s.pause(); }
+        else s.play();
+      });
+    };
+    if (seqPauseBtn) {
+      syncSeqPause();
+      seqPauseBtn.addEventListener('click', function () { setSeqsPaused(!seqsPaused, false); });
+    }
+    if (reduceMq) {
+      var onSeqRm = function () { if (reduced()) setSeqsPaused(true, true); };
+      if (reduceMq.addEventListener) reduceMq.addEventListener('change', onSeqRm);
+      else if (reduceMq.addListener) reduceMq.addListener(onSeqRm);
+    }
     seqTimer = setInterval(checkSeqs, 700);
     checkSeqs();
   }
 
   if (DEMO_DEBUG || /[?&]probe\b/.test(location.search)) window.__demo = { PHONE: PHONE, MAC: MAC, phone: phone, seqs: seqs };
 
-  /* ---- Murmur on Mac: a live window from 768px up. Below that the window
+  /* ---- Murmur on Mac: a live window from 1024px up. Below that the window
      would be too small to read or press, so the picture stays. No "Try me"
      here, and nothing below touches the phone's hint. ---- */
   var macEl = document.getElementById('mac-demo');
@@ -1875,7 +1624,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
     var macTools = document.getElementById('mac-tools');
     var macShow = document.getElementById('mac-show');
     var macRestart = document.getElementById('mac-restart');
-    var macMq = window.matchMedia ? window.matchMedia('(min-width: 768px)') : null;
+    var macMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
     var macApp = null, macShowing = false;
     /* The same note for the Mac window, once, and only where the window is live. */
     makeNote({
@@ -1942,11 +1691,7 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
   var features = document.getElementById('features');
   var peek = document.getElementById('peek');
   if (features && peek) {
-    var peekImg = document.createElement('img');
-    peekImg.alt = '';
-    peekImg.width = 781;
-    peekImg.height = 1694;
-    peek.appendChild(peekImg);
+    var peekImg = null;
     var shots = {
       light: {
         library: 'assets/murmur-library.png',
@@ -1976,7 +1721,17 @@ var SLOW_SCROLL_HOLD_CAP = 0.45;  // and while a held section is still playing
       var key = row ? row.getAttribute('data-preview') : '';
       var set = shots[currentTheme()];
       if (!key || !set[key]) { hidePeek(); return; }
-      if (key !== current) { current = key; peekImg.src = set[key]; }
+      if (key !== current) {
+        current = key;
+        if (!peekImg) {
+          peekImg = document.createElement('img');
+          peekImg.alt = '';
+          peekImg.width = 781;
+          peekImg.height = 1694;
+          peek.appendChild(peekImg);
+        }
+        peekImg.src = set[key];
+      }
       var w = peek.offsetWidth, h = peek.offsetHeight;
       tx = Math.min(e.clientX + 24, window.innerWidth - w - 12);
       ty = Math.max(12, Math.min(e.clientY - h * 0.35, window.innerHeight - h - 12));

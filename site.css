@@ -91,11 +91,11 @@
      MOTION constants at the top of site.js. */
   --dur-rise: .85s;         /* blocks and rows rising in */
   --dur-rule: 1.05s;        /* section rules drawing from the left */
-  --dur-word: .9s;          /* hero words */
-  --hero-word-step: 90ms;   /* between hero words */
-  --hero-pause: 1000ms;     /* name and tagline, then a pause, then the rest */
-  --hero-step: 200ms;       /* pitch, buttons, then the Right now rows */
-  --hero-row-step: 90ms;    /* between Right now rows */
+  --dur-word: .5s;          /* hero words */
+  --hero-word-step: 40ms;   /* between hero words */
+  --hero-pause: 250ms;      /* name and tagline, then a pause, then the rest */
+  --hero-step: 100ms;       /* pitch, buttons, then the Right now rows */
+  --hero-row-step: 45ms;    /* between Right now rows */
   --dur-wave: 1.6s;         /* waveform stroke */
   --wave-notes-at: 1.35s;   /* note lines start after the waveform */
   --dur-wordmark: .9s;      /* footer name */
@@ -1286,7 +1286,8 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 }
 .mm *, .mm *::before, .mm *::after { box-sizing: border-box; }
 .mm svg { display: block; flex-shrink: 0; }
-.mm .mt { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mm .mt { position: relative; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mm .mt::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, calc(28px / var(--mk, 1))); height: max(100%, calc(28px / var(--mk, 1))); transform: translate(-50%, -50%); }
 .mm .mt:focus-visible, .mm .mm-input:focus-visible { outline: calc(2px / var(--mk, 1)) solid var(--mm-t); outline-offset: calc(2px / var(--mk, 1)); }
 .mm .mt:active { opacity: .8; }
 .mac-shot.show-hots .mm .mt, .mac-shot.show-hots .mm .mm-field { outline: calc(2.6px / var(--mk, 1)) solid var(--color-hot-show); outline-offset: calc(2px / var(--mk, 1)); }
@@ -1296,7 +1297,6 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 .mm-lights, .mm-solo { display: flex; gap: 8px; padding-inline: 6px; }
 .mm-solo { position: absolute; left: 12px; top: 16px; z-index: 2; }
 .mm .mm-light { width: 12px; height: 12px; border-radius: 6px; position: relative; }
-.mm .mm-light::before { content: ""; position: absolute; inset: -6px -4px; }
 .mm .mm-light--r { background: #FF5F57; } .mm .mm-light--y { background: #FEBC2E; } .mm .mm-light--g { background: #28C840; }
 .mm-brand { padding: 4px 8px 0; font-size: 22px; line-height: 26px; font-weight: 500; }
 .mm-rows { display: flex; flex-direction: column; gap: 4px; }
@@ -1508,7 +1508,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
   font-weight: 300;
   letter-spacing: -0.01em;
 }
-.js .about-statement .w { color: var(--color-text-dim); transition: color var(--dur-fill) var(--ease); }
+.js .about-statement .w { color: var(--color-text-secondary); transition: color var(--dur-fill) var(--ease); }
 .js .about-statement .w.on { color: var(--color-text-primary); }
 .about-cols { display: flex; flex-direction: column; gap: 16px; }
 .about-col { display: flex; flex-direction: column; gap: 16px; color: var(--color-text-secondary); line-height: 26px; }
@@ -1643,10 +1643,10 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 .js .hero .w { animation: word-rise var(--dur-word) var(--ease) both; animation-delay: calc(var(--i) * var(--hero-word-step)); }
-.js .hero .follow { animation: follow-up var(--dur-rise) var(--ease) both; animation-delay: calc(var(--hero-pause) + var(--d) * var(--hero-step)); }
+.js .hero .follow { animation: follow-up var(--dur-word) var(--ease) both; animation-delay: calc(var(--hero-pause) + var(--d) * var(--hero-step)); }
 /* The Right now list comes in row by row rather than as one block. */
 .js .hero .hero-now.follow { animation: none; }
-.js .hero .hero-now > li { animation: follow-up var(--dur-rise) var(--ease) both; animation-delay: calc(var(--hero-pause) + 2 * var(--hero-step) + var(--r, 0) * var(--hero-row-step)); }
+.js .hero .hero-now > li { animation: follow-up var(--dur-word) var(--ease) both; animation-delay: calc(var(--hero-pause) + 2 * var(--hero-step) + var(--r, 0) * var(--hero-row-step)); }
 .hero-now > li:nth-child(2) { --r: 1; }
 .hero-now > li:nth-child(3) { --r: 2; }
 .hero-now > li:nth-child(4) { --r: 3; }
@@ -1696,42 +1696,11 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
     box-shadow var(--dur-theme) var(--ease) !important;
 }
 
-/* Short holds (site.js): a wrapper a little taller than its block, and the
-   block sticky inside it. The extra room is a spacer, not padding. */
-.hold.is-held::after { content: ""; display: block; height: var(--hold-len, 0px); }
-.hold.is-held > .hold-pin { position: sticky; top: var(--hold-top, 96px); }
-.pre.in.scrub[data-rv="wave"] .wave-sig,
-.pre.in.scrub[data-rv="wave"] .wave-gap,
-.pre.in.scrub[data-rv="wave"] .wave-note,
-.pre.in.scrub[data-rv="wave"] .wave-cap { animation-play-state: paused; }
-
-/* "Slow down": a small pill at the bottom of the window. Never takes a tap. */
-.slow-pill {
-  position: fixed;
-  left: 50%;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 40;
-  padding: 7px 14px;
-  border: 1px solid var(--color-text-primary);
-  border-radius: 999px;
-  background: var(--color-background-primary);
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 8px);
-  pointer-events: none;
-  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s;
-}
-.slow-pill b { margin-right: 8px; font-weight: 500; color: var(--color-text-primary); }
-.slow-pill.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s; }
-
 /* ---------- Reduced motion: opacity only ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .js .about-statement .w { color: var(--color-text-primary); transition: none; }
   .js .hero .w, .js .hero .follow, .js .hero .hero-now > li { animation-name: fade-in; animation-duration: .5s; animation-timing-function: linear; }
   .pre[data-rv="rise"], .pre[data-rv="wordmark"] .wordmark-name { transform: none; }
   .pre.in[data-rv="rise"], .pre.in[data-rv="wordmark"] .wordmark-name { transition: opacity .5s linear var(--delay, 0ms); }
