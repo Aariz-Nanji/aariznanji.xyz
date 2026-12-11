@@ -140,7 +140,7 @@ var MOTION = {
     var sec = document.getElementById(id);
     if (!sec) return;
     spySections.push({ id: id, el: sec });
-    each(document.querySelectorAll('.nav-links a[href="#' + id + '"], #menu a[href="#' + id + '"]'), function (a) {
+    each(document.querySelectorAll('#nav a[href="#' + id + '"], #menu a[href="#' + id + '"]'), function (a) {
       spyLinks.push({ id: id, el: a });
     });
   });

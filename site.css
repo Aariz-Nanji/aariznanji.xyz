@@ -363,6 +363,9 @@ a:focus-visible > .u { background-size: 100% 1.5px; }
   font-variation-settings: "wght" 450;
 }
 .nav-link[aria-current="location"] > .u { background-size: 100% 1.5px; color: var(--color-accent); }
+/* Contact is a button, so its active state is the outline in the accent. */
+.nav-end > .btn[aria-current="location"],
+.nav-end > .btn[aria-current="location"]:hover { background: transparent; border-color: var(--color-accent); color: var(--color-accent); }
 .menu-btn { margin-right: -8px; }
 html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 
