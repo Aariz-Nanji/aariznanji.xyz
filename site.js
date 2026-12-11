@@ -472,6 +472,8 @@ var MOTION = {
       var settleRaf = 0;
       var phase = 0;
       var energy = 0;
+      var BASE_YS = PTS.map(function (pt) { return pt[1]; });
+      var currentYs = BASE_YS.slice();
 
       function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
       function describe(p) {
@@ -489,8 +491,8 @@ var MOTION = {
         if (settleRaf) { cancelAnimationFrame(settleRaf); settleRaf = 0; }
         if (wasPlaying) clearStatus();
       }
-      function buildWavePath(p, ph, amp) {
-        if (amp <= 0.001 || reduced()) return BASE_D;
+      function computeWaveYs(p, ph, amp) {
+        if (amp <= 0.001 || reduced()) return BASE_YS.slice();
         var focusX = clamp(p * 1.45, 0, 1) * 145;
         var ys = [];
         for (var i = 0; i < PTS.length; i++) {
@@ -505,6 +507,9 @@ var MOTION = {
           }
           ys.push(y);
         }
+        return ys;
+      }
+      function pathFromYs(ys) {
         var parts = ['M' + PTS[0][0] + ' ' + ys[0].toFixed(1)];
         for (var j = 0; j < PTS.length - 1; j++) {
           var x1 = PTS[j][0], y1 = ys[j];
@@ -514,7 +519,7 @@ var MOTION = {
         }
         return parts.join(' ');
       }
-      function render(p, announce) {
+      function render(p, announce, customYs) {
         progress = clamp(p, 0, 1);
         var pct = Math.round(progress * 100);
         hwEl.setAttribute('aria-valuenow', String(pct));
@@ -522,7 +527,16 @@ var MOTION = {
         if (announce && statusEl) statusEl.textContent = describe(progress);
         hwEl.classList.toggle('is-active', active);
 
-        if (sig) sig.setAttribute('d', buildWavePath(progress, phase, energy));
+        if (reduced()) {
+          currentYs = BASE_YS.slice();
+          if (sig) sig.setAttribute('d', BASE_D);
+        } else if (customYs) {
+          currentYs = customYs;
+          if (sig) sig.setAttribute('d', pathFromYs(currentYs));
+        } else {
+          currentYs = computeWaveYs(progress, phase, energy);
+          if (sig) sig.setAttribute('d', energy <= 0.001 ? BASE_D : pathFromYs(currentYs));
+        }
         if (gap) gap.style.strokeDashoffset = (active && !reduced()) ? (-progress * 32).toFixed(1) : '';
 
         var spans = [[0.20, 0.36], [0.42, 0.36], [0.62, 0.38]];
@@ -554,7 +568,7 @@ var MOTION = {
         }
         var from = progress;
         var fromEnergy = energy;
-        var fromPhase = phase;
+        var fromYs = currentYs.slice();
         var t0 = performance.now();
         var dur = 420;
         var step = function (now) {
@@ -568,8 +582,9 @@ var MOTION = {
           var u = clamp((now - t0) / dur, 0, 1);
           var ease = 1 - Math.pow(1 - u, 3);
           energy = fromEnergy * (1 - ease);
-          phase = fromPhase + ease * 1.4;
-          render(from + (1 - from) * ease, false);
+          var ys = [];
+          for (var i = 0; i < BASE_YS.length; i++) ys.push(fromYs[i] + (BASE_YS[i] - fromYs[i]) * ease);
+          render(from + (1 - from) * ease, false, u < 1 ? ys : null);
           if (u < 1) { settleRaf = requestAnimationFrame(step); }
           else { settleRaf = 0; active = false; energy = 0; render(1, false); }
         };
@@ -585,8 +600,12 @@ var MOTION = {
           return;
         }
         active = true;
+        var startYs = currentYs.slice();
+        var startP = progress;
+        var blendFromP = startP < 0.99;
         var t0 = performance.now();
         var dur = 1250;
+        var blendDur = 220;
         if (announce && statusEl) statusEl.textContent = 'Playing Murmur pipeline: lecture audio to structured notes.';
         var step = function (now) {
           if (reduced()) {
@@ -597,11 +616,24 @@ var MOTION = {
             clearStatus();
             return;
           }
-          var u = clamp((now - t0) / dur, 0, 1);
+          var elapsed = Math.max(0, now - t0);
+          var u = clamp(elapsed / dur, 0, 1);
           var ease = 0.5 - 0.5 * Math.cos(Math.PI * u);
           energy = Math.sin(Math.PI * u);
           phase = u * Math.PI * 3.5;
-          render(ease, false);
+          var targetYs = computeWaveYs(ease, phase, energy);
+          var bu = clamp(elapsed / blendDur, 0, 1);
+          if (bu < 1) {
+            var b = bu * bu * (3 - 2 * bu);
+            var blendedYs = [];
+            for (var i = 0; i < targetYs.length; i++) {
+              blendedYs.push(startYs[i] + (targetYs[i] - startYs[i]) * b);
+            }
+            var curP = blendFromP ? startP + (ease - startP) * b : ease;
+            render(curP, false, blendedYs);
+          } else {
+            render(ease, false, u < 1 ? targetYs : null);
+          }
           if (u < 1) {
             pulseRaf = requestAnimationFrame(step);
           } else {
