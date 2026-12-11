@@ -15,9 +15,6 @@ var MOTION = {
   fillEnd: 0.4        // and is fully inked when its centre reaches this share
 };
 
-// Plain native scrolling (slow-scroll governor, holds and pill removed).
-var SLOW_SCROLL = false;
-
 (function () {
   'use strict';
 
@@ -1366,8 +1363,7 @@ var SLOW_SCROLL = false;
         if (s.state === 'idle') finish();
         return;
       }
-      if (s.state === 'idle') { if (reduced()) finish(); else start(); }
-      else resume();
+      s.play();
     };
     s.snapshot = o.snapshot;
     seqs.push(s);
@@ -1589,8 +1585,6 @@ var SLOW_SCROLL = false;
     var syncSeqPause = function () {
       if (!seqPauseBtn) return;
       seqPauseBtn.setAttribute('aria-pressed', seqsPaused ? 'true' : 'false');
-      var u = seqPauseBtn.querySelector('.u');
-      if (u) u.textContent = seqsPaused ? 'Play previews' : 'Pause previews';
     };
     var setSeqsPaused = function (paused, toFinal) {
       seqsPaused = paused;
@@ -1686,63 +1680,4 @@ var SLOW_SCROLL = false;
     }
   }
 
-  /* ---- Cursor-following preview on Murmur rows that have a real screen.
-     Mouse with a fine pointer only; the loop runs only while catching up. ---- */
-  var features = document.getElementById('features');
-  var peek = document.getElementById('peek');
-  if (features && peek) {
-    var peekImg = null;
-    var shots = {
-      light: {
-        library: 'assets/murmur-library.png',
-        notes: 'assets/murmur-notes.png',
-        recording: 'assets/murmur-recording.png'
-      },
-      dark: {
-        library: 'assets/murmur-library-dark.png',
-        notes: 'assets/murmur-notes-dark.png',
-        recording: 'assets/murmur-recording.png'
-      }
-    };
-    // After a theme switch the next hover loads that theme's screenshot.
-    themeListeners.push(function () { current = ''; });
-    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, placed = false, current = '';
-    var step = function () {
-      var k = reduced() ? 1 : 0.18;
-      cx += (tx - cx) * k;
-      cy += (ty - cy) * k;
-      peek.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
-      if (Math.abs(tx - cx) > 0.5 || Math.abs(ty - cy) > 0.5) { raf = requestAnimationFrame(step); } else { raf = 0; }
-    };
-    var hidePeek = function () { peek.classList.remove('on'); placed = false; };
-    features.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse' || !fineMq || !fineMq.matches) { hidePeek(); return; }
-      var row = e.target.closest ? e.target.closest('[data-preview]') : null;
-      var key = row ? row.getAttribute('data-preview') : '';
-      var set = shots[currentTheme()];
-      if (!key || !set[key]) { hidePeek(); return; }
-      if (key !== current) {
-        current = key;
-        if (!peekImg) {
-          peekImg = document.createElement('img');
-          peekImg.alt = '';
-          peekImg.width = 781;
-          peekImg.height = 1694;
-          peek.appendChild(peekImg);
-        }
-        peekImg.src = set[key];
-      }
-      var w = peek.offsetWidth, h = peek.offsetHeight;
-      tx = Math.min(e.clientX + 24, window.innerWidth - w - 12);
-      ty = Math.max(12, Math.min(e.clientY - h * 0.35, window.innerHeight - h - 12));
-      if (!placed) {
-        cx = tx; cy = ty; placed = true;
-        peek.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
-      }
-      peek.classList.add('on');
-      if (!raf) raf = requestAnimationFrame(step);
-    });
-    features.addEventListener('pointerleave', hidePeek);
-    window.addEventListener('scroll', hidePeek, { passive: true });
-  }
 })();
