@@ -25,7 +25,7 @@ plain static files, no build step, no libraries.
 
 - `index.html` revalidates on every load.
 - CSS and JS are loaded with `?v=rNN` and cached for a year (`immutable`).
-  **Bump the number in `index.html` on every CSS or JS change.** Currently `r20`.
+  **Bump the number in `index.html` on every CSS or JS change.** Currently `r21`.
 - Images under `/assets/` are cached for a day.
 - Incident: during one deploy a browser cached the *old* script under the *new*
   `?v=` address (it loaded while the deploy was switching). Fixed by bumping
