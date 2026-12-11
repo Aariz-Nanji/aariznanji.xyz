@@ -73,8 +73,12 @@
   --color-accent-tint: var(--color-pigment-periwinkle-tint);
   --color-selection: var(--color-pigment-periwinkle-tint);
   --color-selection-text: var(--color-charcoal);
+  --color-status-error: #DF3232;
+  --color-status-success: #1D853E;
+  --color-status-info: #1375A0;
   --color-nav-solid: rgba(253, 253, 252, .96);
   --color-nav-glass: rgba(253, 253, 252, .75);
+  --color-nav-glass-border: var(--color-stroke-rule);
   --shadow-phone: 0 24px 48px -24px var(--color-charcoal-30);
   --shadow-mac: 0 24px 48px -32px rgba(28, 27, 27, .25);
 
@@ -132,8 +136,14 @@
   --color-accent-tint: var(--color-pigment-periwinkle-light);
   --color-selection: var(--color-pigment-periwinkle-light);
   --color-selection-text: var(--color-night);
+  /* Dark status tokens lightened for >= 7:1 contrast on Night (#161514). */
+  --color-status-error: #F87171;
+  --color-status-success: #4ADE80;
+  --color-status-info: #60A5FA;
   --color-nav-solid: rgba(22, 21, 20, .96);
-  --color-nav-glass: rgba(22, 21, 20, .75);
+  /* Dark nav glass surface and subtle chalk border for condensed sticky nav. */
+  --color-nav-glass: rgba(22, 21, 20, .78);
+  --color-nav-glass-border: rgba(244, 242, 236, .22);
   --shadow-phone: none;
   --shadow-mac: none;
 }
@@ -158,8 +168,12 @@
     --color-accent-tint: var(--color-pigment-periwinkle-light);
     --color-selection: var(--color-pigment-periwinkle-light);
     --color-selection-text: var(--color-night);
+    --color-status-error: #F87171;
+    --color-status-success: #4ADE80;
+    --color-status-info: #60A5FA;
     --color-nav-solid: rgba(22, 21, 20, .96);
-    --color-nav-glass: rgba(22, 21, 20, .75);
+    --color-nav-glass: rgba(22, 21, 20, .78);
+    --color-nav-glass-border: rgba(244, 242, 236, .22);
     --shadow-phone: none;
     --shadow-mac: none;
   }
@@ -379,6 +393,7 @@ html:not(.js) .menu-btn, html:not(.js) .theme-btn { display: none; }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .nav.is-condensed {
     background: var(--color-nav-glass);
+    border-bottom-color: var(--color-nav-glass-border);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     backdrop-filter: blur(14px) saturate(1.2);
   }
