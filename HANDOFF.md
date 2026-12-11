@@ -38,7 +38,7 @@ plain static files, no build step, no libraries.
 |---|---|
 | `index.html` | The page. Head script sets the theme before paint. |
 | `site.css` | All styles except the tour. Tokens in `:root` use the Paper file's names; durations are `--dur-*`. |
-| `site.js` | Reveals, nav, theme toggle, slow scroll, side-phone loops, "Try me" pill, interactive notice. |
+| `site.js` | Reveals, nav, theme toggle, side-phone loops, "Try me" pill, interactive notice. |
 | `tour.css`, `tour.js` | The 3D phone scroll tour (CSS 3D, no library). |
 | `murmur-app.js` | The clickable phone demo (HTML-rebuilt screens plus image screens with hotspots). |
 | `murmur-mac.js` | The clickable Mac window demo (live at 768px and up, still image below). |
@@ -50,9 +50,7 @@ plain static files, no build step, no libraries.
 Tunables:
 
 - `site.js` top: `BOOKING_URL` (empty, so "Book a call" is hidden), `MOTION`
-  (reveal timings), `SLOW_SCROLL` (one switch for the wheel cap, the holds and
-  the "Slow down" pill), `SLOW_SCROLL_CAP` (1.5 viewport heights/s),
-  `SLOW_SCROLL_HOLD_CAP` (0.45).
+  (reveal timings).
 - `tour.js` top: `TUNE` (beat length, smoothing, tilt, zoom, size) and `PATH`
   (the camera stops).
 - `?debug` on the address shows the demo hotspots.
@@ -67,11 +65,8 @@ Run locally: `python3 -m http.server 8000` in the repo root.
   stored in localStorage, falls back to the system setting.
 - **Reveals:** play once, staged (rule, heading, rows), one easing
   `cubic-bezier(.16,1,.3,1)`. Snap to finished when scrolled past.
-- **Slow scroll:** wheel/trackpad speed cap when heading down into unseen
-  content, plus sticky holds on the leadership years and the About statement,
-  plus a "Slow down" pill. All of it is **off while the Murmur section is on
-  screen**. The owner found eased and capped scrolling "way too laggy" in a
-  trial; whether to turn `SLOW_SCROLL` off for the whole site is undecided.
+- **Scrolling:** plain native scrolling across the whole site (the wheel
+  governor, sticky Leadership/About holds, and "Slow down" pill were removed).
 - **Murmur section order:** intro → 3D tour → three phones → the rest.
   - **3D tour:** pinned stage, scroll turns a CSS 3D phone (iPhone 18 Pro
     proportions from reviews, no logo) through seven captions and six screens.
@@ -164,7 +159,8 @@ environment variable, failing closed).
    ten lectures. The owner has been told and has not reviewed them.
 2. **Repeated copy:** the tour captions are the same lines as the "What it
    does" list in the same section.
-3. **Scrolling:** switch the whole site to plain scrolling (`SLOW_SCROLL = false`) or not.
+3. **Scrolling:** resolved — switched the whole site to plain native scrolling
+   and removed the wheel governor, Leadership/About holds, and "Slow down" pill.
 4. **Camera bump:** it has real depth now but is never visible, because the
    phone never shows its back. Suggested, not built: enter the tour from a
    three-quarter back view and turn to face as the stage pins.
