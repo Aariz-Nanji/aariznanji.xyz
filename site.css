@@ -600,14 +600,18 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
 .phone--side { display: none; }
 .phones { align-items: flex-start; }
 .phone--main { flex: 0 0 auto; height: min(68svh, 560px); width: auto; max-width: 100%; border-radius: 14.8% / 6.8%; }
-/* On a phone the demo is sized to leave room under it for the caption and
-   both rows of controls (--bar-h, see the phone .demo-bar rules), so the
-   whole block fits under the nav at once and nothing below it is cut off. */
+/* On a phone the demo is sized to leave room under it for the longest
+   caption and both rows of controls (--bar-h: once Restart shows, the
+   controls can wrap), so the whole block fits under the nav at once and
+   nothing is cut off. The bar itself takes only the room it needs; the
+   reserve only shrinks the phone on short screens, where the 560px cap is
+   not reached. */
 @media (max-width: 767px) {
   .demo-hold { --bar-h: 144px; }
   .phone--main { height: clamp(300px, calc(100svh - var(--nav-h) - var(--bar-h) - 29px), 560px); }
 }
 @media (max-width: 399px) {
+  /* The longest captions run to three lines this narrow. */
   .demo-hold { --bar-h: 166px; }
 }
 
@@ -821,14 +825,7 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
   .demo-cap { min-height: 44px; }
   .demo-tools { gap: 0 24px; }
   .demo-restart { padding: 11px 0; margin-block: 0; }
-  /* Restart keeps its slot while hidden, so the controls never jump to a
-     second row (and push the bar down) partway through the demo. */
-  #phone-restart[hidden] { display: inline-block; visibility: hidden; }
   .seq-row { padding-top: 16px; }
-}
-@media (max-width: 399px) {
-  /* The longest captions run to three lines this narrow. */
-  #phone-bar .demo-cap { min-height: 66px; }
 }
 
 /* App overlays, drawn at the designs' own 393 x 852 points and scaled to fit. */
