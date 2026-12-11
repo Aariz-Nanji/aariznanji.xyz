@@ -48,10 +48,6 @@
     ['l', 0.258, 0.074, ''],          // volume up
     ['l', 0.352, 0.074, '']           // volume down
   ];
-  // The camera plateau on the back: how far it stands off the back, how far
-  // the lenses stand off the plateau, its inset from the phone's edge (all in
-  // em), and each lens's left and top on the back. Matches tour.css.
-  var BUMP = { d: 0.34, lens: 0.16, inset: 0.4, size: 2.24, at: [[0.74, 0.7], [0.74, 3.16], [3.18, 1.93]] };
   /* =================================================== */
 
   var root = document.documentElement;
@@ -106,36 +102,6 @@
     });
     phone.insertBefore(frag, phone.firstChild);
   })();
-
-  /* ---- Build the camera plateau: a real raised block on the back. Slices for
-     its rounded corners, four walls for its straight sides, a top face, and on
-     that three lenses, each a shorter raised ring of its own. ---- */
-  var bump = (function () {
-    var g = document.createElement('div'), i, d, N = 8, L = 5;
-    g.className = 'p3d-bump';
-    function add(cls, z, css) {
-      d = document.createElement('div'); d.className = cls;
-      if (css) d.style.cssText = css;
-      d.style.transform = 'translateZ(' + z.toFixed(4) + 'em)' + (d.style.transform && d.style.transform !== 'none' ? ' ' + d.style.transform : '');
-      g.appendChild(d); return d;
-    }
-    for (i = 0; i < N; i++) add('p3d-plat-s' + (i === N - 1 ? ' is-rim' : ''), BUMP.d * i / (N - 1));
-    ['l', 'r', 't', 'b'].forEach(function (s) { add('p3d-plat-w p3d-plat-w--' + s, BUMP.d / 2, 'transform:' + (s === 'l' || s === 'r' ? 'rotateY(90deg)' : 'rotateX(90deg)')); });
-    var top = add('p3d-plat', BUMP.d + 0.004);
-    top.innerHTML = '<i class="p3d-dot p3d-dot--flash"></i><i class="p3d-dot p3d-dot--mic"></i><i class="p3d-dot p3d-dot--lidar"></i>';
-    BUMP.at.forEach(function (p) {
-      var pos = 'left:' + p[0] + 'em;top:' + p[1] + 'em;', half = BUMP.size / 2, mid = BUMP.d + BUMP.lens / 2;
-      for (i = 0; i < L; i++) add('p3d-lens-s', BUMP.d + BUMP.lens * (i + 1) / (L + 1), pos);
-      // Two crossed planes, so the ring still has a side when seen edge-on.
-      add('p3d-lens-w', mid, 'left:' + p[0] + 'em;top:' + (p[1] + half - BUMP.lens / 2).toFixed(3) + 'em;width:' + BUMP.size + 'em;height:' + BUMP.lens + 'em;transform:rotateX(90deg)');
-      add('p3d-lens-w', mid, 'left:' + (p[0] + half - BUMP.lens / 2).toFixed(3) + 'em;top:' + p[1] + 'em;width:' + BUMP.lens + 'em;height:' + BUMP.size + 'em;transform:rotateY(90deg)');
-      add('p3d-lens', BUMP.d + BUMP.lens, pos);
-    });
-    g.style.visibility = 'hidden';
-    phone.appendChild(g);
-    return g;
-  })();
-  var bumpOn = false;
 
   /* ---- Waveform bars. Heights are fixed per bar, so it looks the same each visit. ---- */
   Array.prototype.forEach.call(phone.querySelectorAll('.p3d-wave'), function (w) {
@@ -192,10 +158,6 @@
       front.style.visibility = facing ? '' : 'hidden';
       if (back) back.style.visibility = facing ? 'hidden' : '';
     }
-    // The plateau is drawn only with the back towards the viewer. From the
-    // front it sits wholly behind the body until past 50 degrees of turn, and
-    // hiding it there means it can never be sorted in front of the screen.
-    if (facing === bumpOn) { bumpOn = !facing; bump.style.visibility = bumpOn ? '' : 'hidden'; }
     if (sheen) {
       sheen.style.opacity = (0.04 + 0.2 * Math.abs(Math.sin(rad))).toFixed(3);
       sheen.style.transform = 'translateX(' + (Math.sin(rad) * 30).toFixed(1) + '%)';
