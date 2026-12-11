@@ -608,10 +608,12 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
   min-height: 52px;
   padding-block: 4px;
   border-radius: var(--radius-sm);
-  cursor: ew-resize;
-  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+}
+.js .hw-interactive {
+  cursor: ew-resize;
+  touch-action: pan-y;
 }
 .hw-svg { width: 100%; height: auto; overflow: visible; color: var(--color-text-primary); }
 .hw-sig { color: var(--color-text-primary); }
@@ -1886,6 +1888,7 @@ html.menu-open { overflow: hidden; overscroll-behavior: none; }
    waits below the fold, then .in with a --delay so that things arriving
    together play one after another: rule, heading, then rows. */
 .pre[data-rv="rise"] { opacity: 0; transform: translateY(16px); }
+.pre[data-rv="rise"]:focus-within { opacity: 1; transform: none; transition: none; }
 .pre.in[data-rv="rise"] {
   opacity: 1;
   transform: none;

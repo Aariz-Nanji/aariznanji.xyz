@@ -403,6 +403,16 @@ var MOTION = {
     window.addEventListener('scroll', onSweep, { passive: true });
     window.addEventListener('resize', onSweep);
     window.addEventListener('load', onSweep);
+    // If keyboard focus lands inside a pending reveal (e.g. Vizible or Contact links),
+    // show it immediately so focus is never invisible.
+    document.addEventListener('focusin', function (e) {
+      if (!pending.length || !e.target) return;
+      for (var i = pending.length - 1; i >= 0; i--) {
+        if (pending[i].el === e.target || (pending[i].el.contains && pending[i].el.contains(e.target))) {
+          snap(pending[i]);
+        }
+      }
+    });
     onSweep();
   }
 
@@ -414,6 +424,7 @@ var MOTION = {
   var hwEl = document.getElementById('hero-wave');
   if (hwEl) {
     (function () {
+      var svgEl = hwEl.querySelector('.hw-svg');
       var sig = document.getElementById('hw-sig');
       var gap = document.getElementById('hw-gap');
       var notes = [
@@ -431,10 +442,23 @@ var MOTION = {
         [0, 34], [22, 34], [30, 23], [40, 47], [50, 11], [61, 59],
         [71, 5], [82, 51], [92, 19], [102, 43], [111, 29], [119, 39], [145, 39]
       ];
+      // Progressively enhance the static SVG into an interactive slider only when JS runs.
+      hwEl.setAttribute('role', 'slider');
+      hwEl.setAttribute('tabindex', '0');
+      hwEl.setAttribute('aria-label', 'Murmur pipeline: scrub or press Space to turn lecture audio into structured notes');
+      hwEl.setAttribute('aria-valuemin', '0');
+      hwEl.setAttribute('aria-valuemax', '100');
+      if (svgEl) {
+        svgEl.removeAttribute('role');
+        svgEl.removeAttribute('aria-label');
+        svgEl.setAttribute('aria-hidden', 'true');
+      }
+
       var progress = 1;
       var active = false;
       var dragging = false;
       var downX = 0;
+      var downProgress = 1;
       var moved = false;
       var pulseRaf = 0;
       var settleRaf = 0;
@@ -447,9 +471,14 @@ var MOTION = {
         if (pct < 80) return pct + '% \u2014 transcribing on-device';
         return pct + '% \u2014 structured notes ready';
       }
+      function clearStatus() {
+        if (statusEl) statusEl.textContent = '';
+      }
       function stopAnims() {
+        var wasPlaying = !!pulseRaf;
         if (pulseRaf) { cancelAnimationFrame(pulseRaf); pulseRaf = 0; }
         if (settleRaf) { cancelAnimationFrame(settleRaf); settleRaf = 0; }
+        if (wasPlaying) clearStatus();
       }
       function buildWavePath(p, ph, live) {
         if (!live || reduced()) return BASE_D;
@@ -510,6 +539,12 @@ var MOTION = {
         var t0 = performance.now();
         var dur = 360;
         var step = function (now) {
+          if (reduced()) {
+            settleRaf = 0;
+            active = false;
+            render(1, false);
+            return;
+          }
           var u = clamp((now - t0) / dur, 0, 1);
           var ease = 1 - Math.pow(1 - u, 3);
           phase += 0.14;
@@ -532,6 +567,13 @@ var MOTION = {
         var dur = 1250;
         if (announce && statusEl) statusEl.textContent = 'Playing Murmur pipeline: lecture audio to structured notes.';
         var step = function (now) {
+          if (reduced()) {
+            pulseRaf = 0;
+            active = document.activeElement === hwEl;
+            render(1, false);
+            clearStatus();
+            return;
+          }
           var u = clamp((now - t0) / dur, 0, 1);
           var ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
           phase = u * Math.PI * 5;
@@ -541,10 +583,27 @@ var MOTION = {
           } else {
             pulseRaf = 0;
             active = document.activeElement === hwEl;
-            render(1, false);
+            render(1, !!announce);
           }
         };
         pulseRaf = requestAnimationFrame(step);
+      }
+
+      if (reduceMq) {
+        var onHwRm = function () {
+          if (!reduced()) return;
+          var wasAnim = !!(pulseRaf || settleRaf);
+          stopAnims();
+          if (wasAnim) {
+            active = document.activeElement === hwEl;
+            render(1, false);
+            clearStatus();
+          } else {
+            render(progress, false);
+          }
+        };
+        if (reduceMq.addEventListener) reduceMq.addEventListener('change', onHwRm);
+        else if (reduceMq.addListener) reduceMq.addListener(onHwRm);
       }
 
       hwEl.addEventListener('pointerdown', function (e) {
@@ -554,15 +613,20 @@ var MOTION = {
         active = true;
         moved = false;
         downX = e.clientX;
+        downProgress = progress;
         if (hwEl.setPointerCapture) { try { hwEl.setPointerCapture(e.pointerId); } catch (err) {} }
-        phase += 0.25;
-        render(pointerToP(e), false);
+        if (!reduced()) {
+          phase += 0.25;
+          render(pointerToP(e), false);
+        }
       });
       hwEl.addEventListener('pointermove', function (e) {
         if (dragging) {
           if (Math.abs(e.clientX - downX) > 6) moved = true;
-          phase += 0.22;
-          render(pointerToP(e), false);
+          if (moved || !reduced()) {
+            phase += 0.22;
+            render(pointerToP(e), false);
+          }
         } else if (e.pointerType === 'mouse' && !pulseRaf) {
           stopAnims();
           active = true;
@@ -574,7 +638,10 @@ var MOTION = {
         if (!dragging) return;
         dragging = false;
         if (hwEl.releasePointerCapture) { try { hwEl.releasePointerCapture(e.pointerId); } catch (err) {} }
-        if (!moved) playPulse(true);
+        if (!moved) {
+          progress = downProgress;
+          playPulse(true);
+        }
       };
       hwEl.addEventListener('pointerup', endDrag);
       hwEl.addEventListener('pointercancel', function () { dragging = false; settleToRest(); });
@@ -588,7 +655,11 @@ var MOTION = {
         render(progress, false);
       });
       hwEl.addEventListener('blur', function () {
-        if (!dragging && !pulseRaf) { active = false; render(progress, false); }
+        if (!dragging && !pulseRaf) {
+          active = false;
+          clearStatus();
+          render(progress, false);
+        }
       });
       hwEl.addEventListener('keydown', function (e) {
         var step = 0.1;
